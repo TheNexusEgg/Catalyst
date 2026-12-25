@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.thenexusegg.twa",
+        "sha256_cert_fingerprints": ["2F:BB:96:18:2F:4D:FD:77:F6:03:FF:C2:2E:C0:BC:FB:91:3C:78:CD:36:D8:3C:81:2B:66:05:46:44:25:11:A4"]
+      }
+    }]
