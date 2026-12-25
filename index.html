@@ -1,0 +1,3938 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Catalyst</title>
+  <meta name="description" content="Super lightweight, offline-first mobile-first tracker for daily habits, workouts, and exam preparation." />
+  <meta property="og:title" content="Catalyst" />
+  <meta property="og:description" content="Super lightweight, offline-first mobile-first tracker for daily habits, workouts, and exam preparation." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#090b10" id="meta-theme-color" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Catalyst" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <style>
+    :root {
+      --bg: #090b10;
+      --surface: #11151d;
+      --surface-2: #171c27;
+      --surface-3: #1e2533;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #f1f5f9;
+      --text-2: #9aa6b8;
+      --text-3: #64748b;
+      --danger: #e15262;
+      --danger-bg: #3b1c22;
+      --rest-bg: #243850;
+      --rest-text: #8ab4e8;
+      --accent: #3b82f6;
+      --accent-rgb: 59, 130, 246;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --accent-border: rgba(59, 130, 246, 0.42);
+      --accent-on: #ffffff;
+      --radius: 16px;
+      --radius-sm: 11px;
+      --topbar-h: 54px;
+      --bottomnav-h: 62px;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      --font: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.48;
+      letter-spacing: 0.008em;
+      min-height: 100%;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* App Shell */
+    .app-shell {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: var(--topbar-h);
+      background: rgba(9, 11, 16, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      height: 100%;
+      padding: 0 14px 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .desktop-nav {
+      display: none;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .desktop-nav button {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-2);
+      padding: 10px 2px;
+      position: relative;
+      white-space: nowrap;
+      transition: color 150ms var(--ease);
+    }
+
+    .desktop-nav button:hover {
+      color: var(--text);
+    }
+
+    .desktop-nav button.active {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .desktop-nav button.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 2px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--accent);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-2);
+      transition: background 150ms var(--ease), color 150ms var(--ease);
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .icon-btn.danger:hover {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .icon-btn svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+
+    .main-content {
+      flex: 1;
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 18px 16px calc(var(--bottomnav-h) + env(safe-area-inset-bottom, 0px) + 28px);
+    }
+
+    /* Bottom Navigation (Mobile) */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      height: calc(var(--bottomnav-h) + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: rgba(13, 17, 24, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: stretch;
+    }
+
+    .bottom-nav button {
+      flex: 1;
+      min-height: 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--text-3);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      position: relative;
+      transition: color 150ms var(--ease);
+    }
+
+    .bottom-nav button svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    .bottom-nav button.active {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .bottom-nav button.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 28px;
+      height: 2px;
+      border-radius: 0 0 2px 2px;
+      background: var(--accent);
+    }
+
+    /* Desktop responsive shift */
+    @media (min-width: 900px) {
+      .desktop-nav { display: flex; }
+      .bottom-nav { display: none; }
+      .main-content {
+        padding: 28px 24px 48px;
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 20px;
+        align-items: start;
+      }
+      .grid-2-equal {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        align-items: start;
+      }
+      .col-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+    }
+
+    @media (max-width: 899px) {
+      .grid-2, .grid-2-equal, .col-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+    }
+
+    /* Surfaces & Layout */
+    .view-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      animation: fadeUp 180ms var(--ease);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .view-stack, .modal-card { animation: none !important; }
+      * { transition-duration: 0.01ms !important; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .page-intro {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 2px;
+    }
+
+    .greeting {
+      margin: 0;
+      font-size: clamp(22px, 4vw, 28px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--text);
+      text-wrap: balance;
+    }
+
+    .meta-line {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--text-2);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .meta-sep {
+      color: var(--text-3);
+      user-select: none;
+    }
+
+    .muted {
+      color: var(--text-2);
+      font-size: 13px;
+    }
+
+    .small {
+      font-size: 12px;
+      color: var(--text-3);
+    }
+
+    /* Buttons */
+    .btn {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 150ms var(--ease), border-color 150ms var(--ease), transform 120ms var(--ease), color 150ms var(--ease);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-on);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-3);
+      border-color: var(--border-strong);
+    }
+
+    .btn-ghost {
+      color: var(--text-2);
+      background: transparent;
+      padding: 0 10px;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      background: var(--surface-2);
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid rgba(225, 82, 98, 0.3);
+    }
+
+    .btn-danger:hover {
+      background: #4e232a;
+    }
+
+    .btn-sm {
+      min-height: 40px;
+      padding: 0 12px;
+      font-size: 13px;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    /* Install compact button in header */
+    .install-chip-btn {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-on);
+      background: var(--accent);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Hero Rank & Streak Card */
+    .rank-layout {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 88px;
+      height: 88px;
+      flex-shrink: 0;
+    }
+
+    .ring-wrap svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .ring-letter {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .ring-sub {
+      font-size: 11px;
+      color: var(--text-3);
+      margin-top: 2px;
+    }
+
+    .rank-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .rank-name {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .stat-item {
+      min-width: 0;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stat-value {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+      line-height: 1.2;
+    }
+
+    /* Countdown Card */
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .cd-cell {
+      background: var(--surface-2);
+      border-radius: var(--radius-sm);
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .cd-num {
+      font-size: clamp(22px, 5vw, 28px);
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .cd-unit {
+      font-size: 11px;
+      color: var(--text-3);
+      margin-top: 4px;
+    }
+
+    /* Progress Bars */
+    .bar-track {
+      height: 8px;
+      width: 100%;
+      border-radius: 999px;
+      background: var(--surface-3);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: transform 220ms var(--ease);
+      transform-origin: left center;
+    }
+
+    /* Checklist & List Rows */
+    .list-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .list-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 54px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .list-row:last-child {
+      border-bottom: 0;
+      padding-bottom: 2px;
+    }
+
+    .list-row:first-child {
+      padding-top: 2px;
+    }
+
+    .check-btn {
+      width: 44px;
+      height: 44px;
+      margin-left: -8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border-radius: 12px;
+    }
+
+    .check-box {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-on);
+      transition: background 140ms var(--ease), border-color 140ms var(--ease);
+    }
+
+    .check-box svg {
+      width: 14px;
+      height: 14px;
+      opacity: 0;
+      transform: scale(0.75);
+      transition: opacity 140ms var(--ease), transform 140ms var(--ease);
+    }
+
+    .done .check-box {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .done .check-box svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .row-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .row-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .done .row-title {
+      color: var(--text-3);
+      text-decoration: line-through;
+    }
+
+    .row-sub {
+      font-size: 12px;
+      color: var(--text-2);
+      margin-top: 2px;
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .row-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .metric-control {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      height: 36px;
+      padding: 0 4px;
+      gap: 4px;
+    }
+
+    .metric-control button {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      color: var(--text-2);
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .metric-control button:hover {
+      background: var(--surface-3);
+      color: var(--text);
+    }
+
+    .metric-control input {
+      width: 46px;
+      background: transparent;
+      border: 0;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+    }
+
+    .metric-unit {
+      font-size: 12px;
+      color: var(--text-3);
+      padding-right: 4px;
+    }
+
+    /* Timer */
+    .timer-layout {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .timer-ring-wrap {
+      position: relative;
+      width: 156px;
+      height: 156px;
+    }
+
+    .timer-ring-wrap svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .timer-display {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .timer-clock {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .timer-label {
+      font-size: 12px;
+      color: var(--text-3);
+      margin-top: 6px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+
+    .segmented button {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-2);
+      white-space: nowrap;
+      transition: background 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .segmented button.active {
+      background: var(--accent);
+      color: var(--accent-on);
+    }
+
+    /* Study Calculator */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .calc-result {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .calc-total {
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    /* Subject tabs */
+    .subject-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .subject-scroll::-webkit-scrollbar { display: none; }
+
+    .subject-tab {
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-2);
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .subject-tab.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--text);
+    }
+
+    /* Chapter rows & toggle pills */
+    .chapter-item {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .chapter-item:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .chapter-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .chapter-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      flex: 1;
+      min-width: 0;
+    }
+
+    .toggle-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .pill-toggle {
+      min-height: 40px;
+      padding: 0 8px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transition: background 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .pill-toggle.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* 30-day Heatmap */
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    @media (min-width: 520px) {
+      .heatmap-grid {
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+      }
+    }
+
+    .hm-cell {
+      aspect-ratio: 1;
+      min-height: 40px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-2);
+      transition: transform 120ms var(--ease), border-color 140ms var(--ease);
+    }
+
+    .hm-cell:active { transform: scale(0.95); }
+
+    .hm-cell.completed-1 {
+      background: rgba(var(--accent-rgb), 0.32);
+      border-color: rgba(var(--accent-rgb), 0.55);
+      color: #f8fafc;
+    }
+
+    .hm-cell.completed-2 {
+      background: rgba(var(--accent-rgb), 0.62);
+      border-color: rgba(var(--accent-rgb), 0.8);
+      color: #ffffff;
+    }
+
+    .hm-cell.completed-3 {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-on);
+    }
+
+    .hm-cell.rest {
+      background: var(--rest-bg);
+      border-color: rgba(138, 180, 232, 0.28);
+      color: var(--rest-text);
+    }
+
+    .hm-cell.missed {
+      background: var(--danger-bg);
+      border-color: rgba(225, 82, 98, 0.32);
+      color: #f3a1ab;
+    }
+
+    .hm-cell.today {
+      box-shadow: inset 0 0 0 2px #f8fafc;
+    }
+
+    .hm-cell.selected {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .hm-sub {
+      font-size: 9px;
+      font-weight: 500;
+      opacity: 0.78;
+      margin-top: 1px;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--text-2);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .day-detail {
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: var(--surface-2);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    /* Goal Trackers */
+    .goal-item {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .goal-item:last-child { border-bottom: 0; padding-bottom: 0; }
+
+    .goal-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .goal-val {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Forms */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-2);
+    }
+
+    .input, .select, .textarea {
+      min-height: 44px;
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    .textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .toggle-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      min-height: 54px;
+      text-align: left;
+      width: 100%;
+    }
+
+    .toggle-card.active {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+
+    .switch {
+      width: 44px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      position: relative;
+      flex-shrink: 0;
+      transition: background 150ms var(--ease);
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      transition: transform 150ms var(--ease);
+    }
+
+    .active .switch {
+      background: var(--accent);
+    }
+
+    .active .switch::after {
+      transform: translateX(18px);
+      background: var(--accent-on);
+    }
+
+    /* Swatches */
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .swatch-btn {
+      min-height: 52px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--text-2);
+    }
+
+    .swatch-btn.active {
+      border-color: #f8fafc;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .swatch-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+    }
+
+    /* Days selector */
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .day-btn {
+      min-height: 46px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .day-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--text);
+    }
+
+    .day-btn span {
+      font-size: 10px;
+      font-weight: 500;
+      opacity: 0.85;
+    }
+
+    /* Modal / Bottom Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 540px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px 22px 0 0;
+      padding: 20px 18px calc(24px + env(safe-area-inset-bottom, 0px));
+      animation: sheetIn 180ms var(--ease);
+    }
+
+    @media (min-width: 640px) {
+      .modal-card {
+        border-radius: 20px;
+        padding: 24px;
+      }
+    }
+
+    @keyframes sheetIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--border-strong);
+      margin: -6px auto 14px;
+    }
+
+    @media (min-width: 640px) {
+      .modal-handle { display: none; }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    /* Onboarding Full Overlay */
+    .wizard-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: var(--bg);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 16px calc(28px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .wizard-wrap {
+      width: 100%;
+      max-width: 520px;
+      margin: auto;
+    }
+
+    .step-track {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .step-seg {
+      height: 4px;
+      border-radius: 99px;
+      background: var(--surface-3);
+    }
+
+    .step-seg.done {
+      background: var(--accent);
+    }
+
+    /* Empty states & Toast */
+    .empty-state {
+      text-align: center;
+      padding: 22px 12px;
+      color: var(--text-2);
+      font-size: 14px;
+    }
+
+    .toast-host {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--bottomnav-h) + env(safe-area-inset-bottom, 0px) + 14px);
+      transform: translateX(-50%);
+      z-index: 120;
+      pointer-events: none;
+      width: calc(100% - 32px);
+      max-width: 380px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    @media (min-width: 900px) {
+      .toast-host {
+        bottom: 24px;
+      }
+    }
+
+    .toast {
+      background: #1f2736;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      text-align: center;
+      animation: fadeUp 160ms var(--ease);
+    }
+
+    .offline-banner {
+      background: #3d2c14;
+      color: #fcd34d;
+      border-bottom: 1px solid rgba(245, 158, 11, 0.3);
+      font-size: 12px;
+      font-weight: 500;
+      text-align: center;
+      padding: 6px 12px;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 14px 0;
+    }
+
+    .hidden { display: none !important; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="offline-banner" class="offline-banner hidden" role="status">
+      Offline mode — all progress is saved on this device.
+    </div>
+
+    <header class="topbar">
+      <div class="topbar-inner">
+        <button class="brand" data-nav="home" aria-label="Catalyst Home">Catalyst</button>
+        <nav class="desktop-nav" id="desktop-nav" aria-label="Main navigation"></nav>
+        <div class="topbar-actions">
+          <button id="header-install-btn" class="install-chip-btn hidden" aria-label="Install Catalyst">
+            Install
+          </button>
+          <button id="open-settings-btn" class="icon-btn" aria-label="Settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="app-main" class="main-content" aria-live="polite"></main>
+
+    <nav class="bottom-nav" id="bottom-nav" aria-label="Bottom navigation"></nav>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="wizard-root"></div>
+  <div id="toast-host" class="toast-host" aria-live="polite"></div>
+  <input id="import-file-input" type="file" accept="application/json,.json" class="sr-only" />
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =====================================================================
+         1. CONSTANTS, PRESETS & ICONS
+      ===================================================================== */
+      const STORAGE_KEY = 'catalyst_v1_state';
+
+      const ACCENTS = {
+        blue:    { label: 'Blue',    hex: '#3b82f6', rgb: '59, 130, 246',  on: '#ffffff' },
+        rose:    { label: 'Rose',    hex: '#f43f5e', rgb: '244, 63, 94',   on: '#ffffff' },
+        emerald: { label: 'Emerald', hex: '#10b981', rgb: '16, 185, 129',  on: '#052e20' },
+        violet:  { label: 'Violet',  hex: '#8b5cf6', rgb: '139, 92, 246',  on: '#ffffff' },
+        amber:   { label: 'Amber',   hex: '#f59e0b', rgb: '245, 158, 11',  on: '#1f1300' }
+      };
+
+      const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0]; // Mon..Sun
+
+      const RANKS = [
+        { code: 'E', name: 'E-Rank', min: 0 },
+        { code: 'D', name: 'D-Rank', min: 100 },
+        { code: 'C', name: 'C-Rank', min: 250 },
+        { code: 'B', name: 'B-Rank', min: 500 },
+        { code: 'A', name: 'A-Rank', min: 900 },
+        { code: 'S', name: 'S-Rank', min: 1500 }
+      ];
+
+      const CBSE_PHYSICS_CHAPTERS = [
+        'Electric Charges and Fields',
+        'Electrostatic Potential and Capacitance',
+        'Current Electricity',
+        'Moving Charges and Magnetism',
+        'Magnetism and Matter',
+        'Electromagnetic Induction',
+        'Alternating Current',
+        'Electromagnetic Waves',
+        'Ray Optics and Optical Instruments',
+        'Wave Optics',
+        'Dual Nature of Radiation and Matter',
+        'Atoms',
+        'Nuclei',
+        'Semiconductor Electronics'
+      ];
+
+      const ICONS = {
+        home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5"></path></svg>',
+        fitness: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11"></path><path d="M17.5 6.5v11"></path><path d="M3 9v6"></path><path d="M21 9v6"></path><path d="M6.5 12h11"></path></svg>',
+        study: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>',
+        progress: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"></path><path d="M7 15l4-4 3 3 5-6"></path></svg>',
+        check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>',
+        plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>',
+        edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path></svg>',
+        trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path></svg>',
+        close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"></path></svg>',
+        timer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2.5"></path><path d="M9 2h6"></path></svg>',
+        download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="M7 10l5 5 5-5"></path><path d="M12 15V3"></path></svg>',
+        upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="M17 8l-5-5-5 5"></path><path d="M12 3v12"></path></svg>'
+      };
+
+      /* =====================================================================
+         2. UTILITIES
+      ===================================================================== */
+      function uid(prefix = 'id') {
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      function esc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function toDateKey(date = new Date()) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function parseDateKey(key) {
+        const [y, m, d] = key.split('-').map(Number);
+        return new Date(y, (m || 1) - 1, d || 1);
+      }
+
+      function addDays(date, n) {
+        const copy = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        copy.setDate(copy.getDate() + n);
+        return copy;
+      }
+
+      function formatShortDate(key) {
+        const d = parseDateKey(key);
+        return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+      }
+
+      function formatWeekdayDate(date = new Date()) {
+        return date.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+      }
+
+      function clamp(val, min, max) {
+        return Math.min(max, Math.max(min, val));
+      }
+
+      function toast(message) {
+        const host = document.getElementById('toast-host');
+        if (!host) return;
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = message;
+        host.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 180ms ease';
+          setTimeout(() => el.remove(), 190);
+        }, 2300);
+      }
+
+      /* =====================================================================
+         3. DEFAULT STATE & PERSISTENCE
+      ===================================================================== */
+      function buildPhysicsSubject() {
+        return {
+          id: uid('sub'),
+          name: 'Class 12 Physics',
+          labels: ['Concepts', 'Formulas', 'Practice'],
+          chapters: CBSE_PHYSICS_CHAPTERS.map((name) => ({
+            id: uid('ch'),
+            name,
+            checks: [false, false, false]
+          }))
+        };
+      }
+
+      function createDefaultState() {
+        return {
+          version: 1,
+          onboarded: false,
+          profile: {
+            name: 'Champion',
+            greetingPrefix: 'Welcome back',
+            accent: 'blue',
+            modes: {
+              fitness: true,
+              study: true
+            }
+          },
+          exam: {
+            name: 'Final Board Exams',
+            date: '2027-02-17',
+            targetScore: 95,
+            maxScore: 100,
+            internalScore: 28,
+            internalMax: 30,
+            theoryScore: 67,
+            theoryMax: 70
+          },
+          trainingDays: [1, 2, 4, 5, 6], // Mon, Tue, Thu, Fri, Sat
+          exercises: [
+            { id: 'ex_pushups', name: 'Push-ups', detail: '3 sets × 12 reps', trackKg: false, kg: 0, trackSec: false, sec: 0, timerSec: 45 },
+            { id: 'ex_rows', name: 'Towel / Table Rows', detail: '3 sets × 10 reps', trackKg: false, kg: 0, trackSec: false, sec: 0, timerSec: 45 },
+            { id: 'ex_carries', name: 'Loaded Carries', detail: '3 sets · heavy hold', trackKg: true, kg: 16, trackSec: true, sec: 30, timerSec: 30 },
+            { id: 'ex_planks', name: 'Planks', detail: '3 sets · core stability', trackKg: false, kg: 0, trackSec: true, sec: 45, timerSec: 45 }
+          ],
+          habits: [
+            { id: 'hb_water', name: 'Hydration', detail: 'Drink 2.5L water' },
+            { id: 'hb_sleep', name: 'Sleep', detail: '7.5+ hours rest' },
+            { id: 'hb_read', name: 'Reading', detail: '20 focused minutes' },
+            { id: 'hb_skin', name: 'Skincare', detail: 'Morning & night routine' }
+          ],
+          goals: [
+            { id: 'gl_carry', name: 'Loaded Carry PR', current: 16, target: 30, unit: 'kg' }
+          ],
+          subjects: [buildPhysicsSubject()],
+          activeSubjectId: null,
+          chapterLabels: ['Concepts', 'Formulas', 'Practice'],
+          logs: {},
+          prs: [
+            { id: 'pr_init', title: 'Loaded Carry Baseline', value: 16, unit: 'kg', date: toDateKey(), note: 'Starting benchmark' }
+          ],
+          timer: {
+            duration: 45,
+            sound: true
+          }
+        };
+      }
+
+      function normalizeState(raw) {
+        const def = createDefaultState();
+        if (!raw || typeof raw !== 'object') return def;
+
+        const profile = Object.assign({}, def.profile, raw.profile || {});
+        profile.modes = Object.assign({}, def.profile.modes, (raw.profile && raw.profile.modes) || {});
+        if (!profile.modes.fitness && !profile.modes.study) {
+          profile.modes.fitness = true;
+        }
+        if (!ACCENTS[profile.accent]) profile.accent = 'blue';
+
+        const exam = Object.assign({}, def.exam, raw.exam || {});
+        const trainingDays = Array.isArray(raw.trainingDays)
+          ? raw.trainingDays.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6)
+          : def.trainingDays;
+
+        const exercises = Array.isArray(raw.exercises) ? raw.exercises : def.exercises;
+        const habits = Array.isArray(raw.habits) ? raw.habits : def.habits;
+        const goals = Array.isArray(raw.goals) ? raw.goals : def.goals;
+        const subjects = Array.isArray(raw.subjects) ? raw.subjects : def.subjects;
+        const chapterLabels = Array.isArray(raw.chapterLabels) && raw.chapterLabels.length === 3
+          ? raw.chapterLabels.map((l, i) => String(l || def.chapterLabels[i]).trim() || def.chapterLabels[i])
+          : def.chapterLabels;
+
+        const logs = raw.logs && typeof raw.logs === 'object' ? raw.logs : {};
+        const prs = Array.isArray(raw.prs) ? raw.prs : [];
+        const timer = Object.assign({}, def.timer, raw.timer || {});
+
+        return {
+          version: 1,
+          onboarded: Boolean(raw.onboarded),
+          profile,
+          exam,
+          trainingDays,
+          exercises,
+          habits,
+          goals,
+          subjects,
+          activeSubjectId: raw.activeSubjectId || (subjects[0] ? subjects[0].id : null),
+          chapterLabels,
+          logs,
+          prs,
+          timer
+        };
+      }
+
+      function loadState() {
+        try {
+          const text = localStorage.getItem(STORAGE_KEY);
+          if (!text) return createDefaultState();
+          return normalizeState(JSON.parse(text));
+        } catch {
+          return createDefaultState();
+        }
+      }
+
+      let state = loadState();
+      if (!state.activeSubjectId && state.subjects.length) {
+        state.activeSubjectId = state.subjects[0].id;
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          toast('Storage full or unavailable');
+        }
+      }
+
+      /* =====================================================================
+         4. UI RUNTIME STATE (NON-PERSISTED)
+      ===================================================================== */
+      let activeTab = 'home';
+      let selectedHeatmapDay = toDateKey();
+      let countdownInterval = null;
+      let deferredInstallPrompt = null;
+      let isInstalledPWA = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+      // Timer runtime
+      const timerRun = {
+        total: state.timer.duration || 45,
+        remaining: state.timer.duration || 45,
+        running: false,
+        intervalId: null,
+        endAt: 0
+      };
+
+      /* =====================================================================
+         5. THEME, AUDIO & PWA
+      ===================================================================== */
+      function applyAccent(accentKey) {
+        const a = ACCENTS[accentKey] || ACCENTS.blue;
+        const root = document.documentElement.style;
+        root.setProperty('--accent', a.hex);
+        root.setProperty('--accent-rgb', a.rgb);
+        root.setProperty('--accent-soft', `rgba(${a.rgb}, 0.16)`);
+        root.setProperty('--accent-border', `rgba(${a.rgb}, 0.44)`);
+        root.setProperty('--accent-on', a.on);
+        const meta = document.getElementById('meta-theme-color');
+        if (meta) meta.setAttribute('content', '#090b10');
+      }
+
+      function playTimerAlert() {
+        try {
+          if (navigator.vibrate) {
+            navigator.vibrate([180, 90, 180, 90, 260]);
+          }
+        } catch { /* ignore */ }
+        if (!state.timer.sound) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const notes = [880, 1174.66];
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.2);
+            gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + idx * 0.2 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.2 + 0.18);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + idx * 0.2);
+            osc.stop(ctx.currentTime + idx * 0.2 + 0.19);
+          });
+          setTimeout(() => { try { ctx.close(); } catch {} }, 800);
+        } catch { /* ignore */ }
+      }
+
+      function registerPWA() {
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js').catch(() => {});
+          });
+        }
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          updateInstallUI();
+        });
+        window.addEventListener('appinstalled', () => {
+          deferredInstallPrompt = null;
+          isInstalledPWA = true;
+          updateInstallUI();
+          toast('Catalyst installed');
+        });
+        window.addEventListener('online', updateOfflineBanner);
+        window.addEventListener('offline', updateOfflineBanner);
+        updateOfflineBanner();
+        updateInstallUI();
+      }
+
+      function updateOfflineBanner() {
+        const el = document.getElementById('offline-banner');
+        if (!el) return;
+        el.classList.toggle('hidden', navigator.onLine);
+      }
+
+      function isIOS() {
+        return /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+      }
+
+      function updateInstallUI() {
+        const btn = document.getElementById('header-install-btn');
+        if (!btn) return;
+        const canShow = !isInstalledPWA && (Boolean(deferredInstallPrompt) || isIOS());
+        btn.classList.toggle('hidden', !canShow);
+      }
+
+      async function triggerInstall() {
+        if (isInstalledPWA) {
+          toast('Already installed');
+          return;
+        }
+        if (deferredInstallPrompt) {
+          await deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          if (choice.outcome === 'accepted') {
+            deferredInstallPrompt = null;
+            isInstalledPWA = true;
+            updateInstallUI();
+          }
+          return;
+        }
+        if (isIOS()) {
+          openModal('Install on iPhone / iPad', `
+            <p class="muted" style="margin:0 0 14px;line-height:1.6;">
+              1. Tap the <strong>Share</strong> icon in Safari's toolbar.<br/>
+              2. Scroll down and tap <strong>Add to Home Screen</strong>.<br/>
+              3. Tap <strong>Add</strong> to launch Catalyst offline.
+            </p>
+            <button class="btn btn-primary btn-full" data-close-modal>Got it</button>
+          `);
+          return;
+        }
+        toast('Use your browser menu → Add to Home screen');
+      }
+
+      /* =====================================================================
+         6. DOMAIN LOGIC (LOGS, STREAK, RANK, SYLLABUS)
+      ===================================================================== */
+      function getDayLog(dateKey) {
+        if (!state.logs[dateKey]) {
+          return { completed: [], status: null, studyTicks: 0, dayModeOverride: null };
+        }
+        const entry = state.logs[dateKey];
+        return {
+          completed: Array.isArray(entry.completed) ? entry.completed : [],
+          status: entry.status || null,
+          studyTicks: Number(entry.studyTicks) || 0,
+          dayModeOverride: entry.dayModeOverride || null
+        };
+      }
+
+      function ensureDayLog(dateKey) {
+        if (!state.logs[dateKey]) {
+          state.logs[dateKey] = { completed: [], status: null, studyTicks: 0, dayModeOverride: null };
+        }
+        if (!Array.isArray(state.logs[dateKey].completed)) {
+          state.logs[dateKey].completed = [];
+        }
+        return state.logs[dateKey];
+      }
+
+      function isScheduledTrainingDay(dateKey) {
+        const d = parseDateKey(dateKey).getDay();
+        return state.trainingDays.includes(d);
+      }
+
+      function isEffectiveTrainingDay(dateKey) {
+        const log = getDayLog(dateKey);
+        if (log.status === 'rest') return false;
+        if (log.dayModeOverride === 'training') return true;
+        if (log.dayModeOverride === 'rest') return false;
+        if (log.status === 'completed') return true;
+        return isScheduledTrainingDay(dateKey);
+      }
+
+      function getTasksForDate(dateKey) {
+        const items = [];
+        if (state.profile.modes.fitness) {
+          if (isEffectiveTrainingDay(dateKey)) {
+            state.exercises.forEach((ex) => {
+              items.push({ id: `ex:${ex.id}`, rawId: ex.id, kind: 'exercise', title: ex.name, detail: ex.detail, data: ex });
+            });
+          }
+          state.habits.forEach((hb) => {
+            items.push({ id: `hb:${hb.id}`, rawId: hb.id, kind: 'habit', title: hb.name, detail: hb.detail, data: hb });
+          });
+        }
+        return items;
+      }
+
+      function toggleTask(taskId, dateKey = toDateKey()) {
+        const log = ensureDayLog(dateKey);
+        const idx = log.completed.indexOf(taskId);
+        if (idx >= 0) {
+          log.completed.splice(idx, 1);
+        } else {
+          log.completed.push(taskId);
+          if (log.status === 'missed') log.status = null;
+        }
+        saveState();
+        render();
+      }
+
+      function getDayStatus(dateKey) {
+        const todayKey = toDateKey();
+        const log = getDayLog(dateKey);
+        if (log.status === 'rest') return { code: 'rest', label: 'Rest Day', count: log.completed.length, total: getTasksForDate(dateKey).length };
+        if (log.status === 'missed') return { code: 'missed', label: 'Missed', count: 0, total: getTasksForDate(dateKey).length };
+        if (log.status === 'completed') {
+          const total = Math.max(1, getTasksForDate(dateKey).length);
+          return { code: 'completed-3', label: 'Completed', count: Math.max(log.completed.length, 1), total };
+        }
+
+        const completedCount = log.completed.length + (log.studyTicks > 0 ? 1 : 0);
+        const tasks = getTasksForDate(dateKey);
+        const total = tasks.length;
+
+        if (completedCount > 0) {
+          const ratio = total > 0 ? Math.min(1, log.completed.length / total) : 1;
+          if (ratio >= 0.85) return { code: 'completed-3', label: 'Completed', count: completedCount, total };
+          if (ratio >= 0.45) return { code: 'completed-2', label: 'Partial', count: completedCount, total };
+          return { code: 'completed-1', label: 'Started', count: completedCount, total };
+        }
+
+        if (dateKey === todayKey) {
+          if (state.profile.modes.fitness && !isScheduledTrainingDay(dateKey)) {
+            return { code: 'rest', label: 'Rest Day', count: 0, total };
+          }
+          return { code: 'empty', label: 'In Progress', count: 0, total };
+        }
+
+        if (dateKey > todayKey) {
+          return { code: 'empty', label: 'Upcoming', count: 0, total };
+        }
+
+        // Past day with no completed actions
+        if (state.profile.modes.fitness && !isScheduledTrainingDay(dateKey)) {
+          return { code: 'rest', label: 'Rest Day', count: 0, total };
+        }
+        return { code: 'missed', label: 'Missed', count: 0, total };
+      }
+
+      function computeTotalXP() {
+        let xp = 0;
+        Object.values(state.logs).forEach((entry) => {
+          if (!entry) return;
+          if (Array.isArray(entry.completed)) xp += entry.completed.length * 10;
+          if (entry.status === 'completed' && (!entry.completed || entry.completed.length === 0)) xp += 25;
+        });
+        state.subjects.forEach((sub) => {
+          sub.chapters.forEach((ch) => {
+            ch.checks.forEach((done) => { if (done) xp += 15; });
+          });
+        });
+        xp += state.prs.length * 20;
+        return xp;
+      }
+
+      function getRankInfo(xp) {
+        let idx = 0;
+        for (let i = 0; i < RANKS.length; i++) {
+          if (xp >= RANKS[i].min) idx = i;
+        }
+        const current = RANKS[idx];
+        const next = RANKS[idx + 1] || null;
+        if (!next) {
+          return { current, next: null, progress: 100, xpInto: xp - current.min, xpNeeded: 0 };
+        }
+        const span = next.min - current.min;
+        const into = xp - current.min;
+        return {
+          current,
+          next,
+          progress: clamp(Math.round((into / span) * 100), 0, 100),
+          xpInto: into,
+          xpNeeded: next.min - xp
+        };
+      }
+
+      function computeStreaks() {
+        const today = new Date();
+        let current = 0;
+        for (let i = 0; i < 365; i++) {
+          const key = toDateKey(addDays(today, -i));
+          const st = getDayStatus(key);
+          const isGood = st.code.startsWith('completed');
+          const isRest = st.code === 'rest';
+          if (isGood) {
+            current++;
+          } else if (isRest && i > 0) {
+            current++;
+          } else if (isRest && i === 0) {
+            // rest day today doesn't break streak
+            continue;
+          } else if (i === 0 && st.code === 'empty') {
+            continue;
+          } else {
+            break;
+          }
+        }
+
+        // Longest over past 90 days
+        let longest = 0;
+        let run = 0;
+        for (let i = 89; i >= 0; i--) {
+          const key = toDateKey(addDays(today, -i));
+          const st = getDayStatus(key);
+          if (st.code.startsWith('completed')) {
+            run++;
+            if (run > longest) longest = run;
+          } else if (st.code === 'rest') {
+            if (run > 0) run++;
+            if (run > longest) longest = run;
+          } else if (i === 0 && st.code === 'empty') {
+            continue;
+          } else {
+            run = 0;
+          }
+        }
+        return { current, longest: Math.max(longest, current) };
+      }
+
+      function getSyllabusStats(subject = null) {
+        const list = subject ? [subject] : state.subjects;
+        let done = 0;
+        let total = 0;
+        list.forEach((sub) => {
+          sub.chapters.forEach((ch) => {
+            total += 3;
+            ch.checks.forEach((c) => { if (c) done++; });
+          });
+        });
+        return { done, total, pct: total > 0 ? Math.round((done / total) * 100) : 0 };
+      }
+
+      function getVisibleTabs() {
+        const tabs = [{ id: 'home', label: 'Home', icon: ICONS.home }];
+        if (state.profile.modes.fitness) {
+          tabs.push({ id: 'fitness', label: 'Fitness', icon: ICONS.fitness });
+        }
+        if (state.profile.modes.study) {
+          tabs.push({ id: 'study', label: 'Study', icon: ICONS.study });
+        }
+        tabs.push({ id: 'progress', label: 'Progress', icon: ICONS.progress });
+        return tabs;
+      }
+
+      function ensureValidTab() {
+        const visible = getVisibleTabs().map((t) => t.id);
+        if (!visible.includes(activeTab)) {
+          activeTab = 'home';
+        }
+      }
+
+      function getCountdownParts() {
+        const targetStr = state.exam.date || '2027-02-17';
+        const target = new Date(`${targetStr}T09:00:00`);
+        const now = new Date();
+        let diff = target.getTime() - now.getTime();
+        const past = diff <= 0;
+        diff = Math.max(0, diff);
+        const days = Math.floor(diff / 86400000);
+        const hours = Math.floor((diff % 86400000) / 3600000);
+        const mins = Math.floor((diff % 3600000) / 60000);
+        const secs = Math.floor((diff % 60000) / 1000);
+        return { days, hours, mins, secs, past };
+      }
+
+      /* =====================================================================
+         7. RENDERERS
+      ===================================================================== */
+      function renderNav() {
+        ensureValidTab();
+        const tabs = getVisibleTabs();
+        const desk = document.getElementById('desktop-nav');
+        const bot = document.getElementById('bottom-nav');
+
+        const deskHtml = tabs.map((t) => `
+          <button class="${activeTab === t.id ? 'active' : ''}" data-nav="${t.id}">${esc(t.label)}</button>
+        `).join('');
+
+        const botHtml = tabs.map((t) => `
+          <button class="${activeTab === t.id ? 'active' : ''}" data-nav="${t.id}" aria-label="${esc(t.label)}">
+            ${t.icon}
+            <span>${esc(t.label)}</span>
+          </button>
+        `).join('');
+
+        if (desk) desk.innerHTML = deskHtml;
+        if (bot) bot.innerHTML = botHtml;
+      }
+
+      function renderRing(pct, size, stroke, centerHtml) {
+        const r = (size - stroke) / 2;
+        const c = 2 * Math.PI * r;
+        const offset = c * (1 - clamp(pct, 0, 100) / 100);
+        return `
+          <svg viewBox="0 0 ${size} ${size}" aria-hidden="true">
+            <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--surface-3)" stroke-width="${stroke}"></circle>
+            <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--accent)" stroke-width="${stroke}" stroke-linecap="round"
+              stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}" style="transition: stroke-dashoffset 220ms var(--ease);"></circle>
+          </svg>
+          ${centerHtml}
+        `;
+      }
+
+      function renderHome() {
+        const todayKey = toDateKey();
+        const log = getDayLog(todayKey);
+        const xp = computeTotalXP();
+        const rank = getRankInfo(xp);
+        const streaks = computeStreaks();
+        const tasks = getTasksForDate(todayKey);
+        const doneCount = tasks.filter((t) => log.completed.includes(t.id)).length;
+        const isTraining = isEffectiveTrainingDay(todayKey);
+        const cd = getCountdownParts();
+        const syll = getSyllabusStats();
+
+        const dayModeLabel = state.profile.modes.fitness
+          ? (isTraining ? 'Training Day' : 'Recovery Day')
+          : 'Study Focus';
+
+        const checklistHtml = tasks.length > 0
+          ? `<div class="list-group">${tasks.map((t) => {
+              const checked = log.completed.includes(t.id);
+              const metaExtra = t.kind === 'exercise' && (t.data.trackKg || t.data.trackSec)
+                ? [t.data.trackKg ? `${t.data.kg} kg` : '', t.data.trackSec ? `${t.data.sec}s` : ''].filter(Boolean).join(' · ')
+                : '';
+              const subText = [t.detail, metaExtra].filter(Boolean).join(' · ');
+              return `
+                <div class="list-row ${checked ? 'done' : ''}">
+                  <button class="check-btn" data-toggle-task="${esc(t.id)}" aria-label="Toggle ${esc(t.title)}" aria-pressed="${checked}">
+                    <span class="check-box">${ICONS.check}</span>
+                  </button>
+                  <div class="row-main" style="cursor:pointer;" data-toggle-task="${esc(t.id)}">
+                    <div class="row-title">${esc(t.title)}</div>
+                    ${subText ? `<div class="row-sub tabular">${esc(subText)}</div>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}</div>`
+          : `<div class="empty-state">No daily tasks yet. Add exercises or habits anytime.</div>`;
+
+        return `
+          <div class="view-stack">
+            <div class="page-intro">
+              <div>
+                <h1 class="greeting">${esc(state.profile.greetingPrefix)}, ${esc(state.profile.name)}</h1>
+                <p class="meta-line">
+                  <span>${esc(formatWeekdayDate())}</span>
+                  <span class="meta-sep">·</span>
+                  <span>${esc(dayModeLabel)}</span>
+                </p>
+              </div>
+              ${state.profile.modes.fitness ? `
+                <button class="btn btn-secondary btn-sm" id="toggle-today-mode-btn">
+                  Switch to ${isTraining ? 'Rest Day' : 'Training Day'}
+                </button>
+              ` : ''}
+            </div>
+
+            <div class="grid-2">
+              <div class="col-stack">
+                <section class="card" aria-label="Rank and Streak">
+                  <div class="rank-layout">
+                    <div class="ring-wrap">
+                      ${renderRing(rank.progress, 88, 7, `
+                        <div class="ring-center">
+                          <span class="ring-letter">${esc(rank.current.code)}</span>
+                          <span class="ring-sub tabular">${rank.progress}%</span>
+                        </div>
+                      `)}
+                    </div>
+                    <div class="rank-info">
+                      <h2 class="rank-name">${esc(rank.current.name)}</h2>
+                      <p class="muted tabular" style="margin:4px 0 0;">
+                        ${rank.next ? `${xp} XP · ${rank.xpNeeded} XP to ${rank.next.name}` : `${xp} XP · Highest rank reached`}
+                      </p>
+                      <div class="bar-track" style="margin-top:10px;">
+                        <div class="bar-fill" style="transform:scaleX(${(rank.progress / 100).toFixed(3)})"></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="stats-strip">
+                    <div class="stat-item">
+                      <div class="stat-label">Streak</div>
+                      <div class="stat-value tabular">${streaks.current}d</div>
+                    </div>
+                    <div class="stat-item">
+                      <div class="stat-label">Today</div>
+                      <div class="stat-value tabular">${tasks.length ? `${doneCount}/${tasks.length}` : '—'}</div>
+                    </div>
+                    <div class="stat-item">
+                      <div class="stat-label">Best</div>
+                      <div class="stat-value tabular">${streaks.longest}d</div>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="card" aria-label="Goal countdown">
+                  <div class="card-header" style="margin-bottom:6px;">
+                    <h2 class="section-title">${esc(state.exam.name)}</h2>
+                    <span class="small tabular">${esc(formatShortDate(state.exam.date))}</span>
+                  </div>
+                  <p class="muted tabular" style="margin:0;">
+                    ${cd.past ? 'Target date reached' : 'Countdown to target date'}
+                    ${state.profile.modes.study ? ` · Goal: ${state.exam.targetScore}/${state.exam.maxScore}` : ''}
+                  </p>
+                  <div class="countdown-grid">
+                    <div class="cd-cell"><div class="cd-num tabular" id="cd-days">${cd.days}</div><div class="cd-unit">Days</div></div>
+                    <div class="cd-cell"><div class="cd-num tabular" id="cd-hours">${String(cd.hours).padStart(2, '0')}</div><div class="cd-unit">Hours</div></div>
+                    <div class="cd-cell"><div class="cd-num tabular" id="cd-mins">${String(cd.mins).padStart(2, '0')}</div><div class="cd-unit">Min</div></div>
+                    <div class="cd-cell"><div class="cd-num tabular" id="cd-secs">${String(cd.secs).padStart(2, '0')}</div><div class="cd-unit">Sec</div></div>
+                  </div>
+                </section>
+              </div>
+
+              <div class="col-stack">
+                ${state.profile.modes.fitness ? `
+                  <section class="card" aria-label="Today's checklist">
+                    <div class="card-header">
+                      <h2 class="section-title">Today's Checklist</h2>
+                      <button class="btn btn-ghost btn-sm" data-nav="fitness">Edit</button>
+                    </div>
+                    ${!isTraining ? `
+                      <div style="background:var(--rest-bg);color:var(--rest-text);padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:12px;">
+                        Recovery day scheduled — light stretching, hydration, and good sleep keep your streak strong.
+                      </div>
+                    ` : ''}
+                    ${checklistHtml}
+                  </section>
+                ` : ''}
+
+                ${state.profile.modes.study ? `
+                  <section class="card" aria-label="Study summary">
+                    <div class="card-header">
+                      <h2 class="section-title">Study Progress</h2>
+                      <button class="btn btn-ghost btn-sm" data-nav="study">Open</button>
+                    </div>
+                    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px;">
+                      <span class="muted tabular">${state.subjects.length} subject${state.subjects.length === 1 ? '' : 's'} · ${syll.done}/${syll.total} checks</span>
+                      <strong class="tabular" style="font-size:18px;">${syll.pct}%</strong>
+                    </div>
+                    <div class="bar-track">
+                      <div class="bar-fill" style="transform:scaleX(${(syll.pct / 100).toFixed(3)})"></div>
+                    </div>
+                  </section>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function formatClock(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+      }
+
+      function renderFitness() {
+        const todayKey = toDateKey();
+        const log = getDayLog(todayKey);
+        const pct = timerRun.total > 0 ? Math.round(((timerRun.total - timerRun.remaining) / timerRun.total) * 100) : 0;
+
+        const exercisesHtml = state.exercises.length
+          ? `<div class="list-group">${state.exercises.map((ex) => {
+              const taskId = `ex:${ex.id}`;
+              const checked = log.completed.includes(taskId);
+              return `
+                <div class="list-row ${checked ? 'done' : ''}" style="align-items:flex-start;">
+                  <button class="check-btn" data-toggle-task="${esc(taskId)}" aria-label="Complete ${esc(ex.name)}" aria-pressed="${checked}">
+                    <span class="check-box">${ICONS.check}</span>
+                  </button>
+                  <div class="row-main">
+                    <div class="row-title">${esc(ex.name)}</div>
+                    ${ex.detail ? `<div class="row-sub">${esc(ex.detail)}</div>` : ''}
+                    ${(ex.trackKg || ex.trackSec) ? `
+                      <div class="row-metrics">
+                        ${ex.trackKg ? `
+                          <div class="metric-control" aria-label="Weight in kg for ${esc(ex.name)}">
+                            <button data-ex-step="${esc(ex.id)}" data-field="kg" data-delta="-1" aria-label="Decrease kg">−</button>
+                            <input class="tabular" type="number" min="0" step="0.5" value="${ex.kg}" data-ex-input="${esc(ex.id)}" data-field="kg" aria-label="kg" />
+                            <span class="metric-unit">kg</span>
+                            <button data-ex-step="${esc(ex.id)}" data-field="kg" data-delta="1" aria-label="Increase kg">+</button>
+                          </div>
+                        ` : ''}
+                        ${ex.trackSec ? `
+                          <div class="metric-control" aria-label="Seconds for ${esc(ex.name)}">
+                            <button data-ex-step="${esc(ex.id)}" data-field="sec" data-delta="-5" aria-label="Decrease seconds">−</button>
+                            <input class="tabular" type="number" min="0" step="5" value="${ex.sec}" data-ex-input="${esc(ex.id)}" data-field="sec" aria-label="seconds" />
+                            <span class="metric-unit">s</span>
+                            <button data-ex-step="${esc(ex.id)}" data-field="sec" data-delta="5" aria-label="Increase seconds">+</button>
+                          </div>
+                        ` : ''}
+                      </div>
+                    ` : ''}
+                  </div>
+                  <div class="row-actions">
+                    <button class="icon-btn" data-load-timer="${ex.trackSec && ex.sec > 0 ? ex.sec : (ex.timerSec || 45)}" title="Load into timer" aria-label="Start timer for ${esc(ex.name)}">${ICONS.timer}</button>
+                    <button class="icon-btn" data-edit-exercise="${esc(ex.id)}" aria-label="Edit ${esc(ex.name)}">${ICONS.edit}</button>
+                    <button class="icon-btn danger" data-del-exercise="${esc(ex.id)}" aria-label="Delete ${esc(ex.name)}">${ICONS.trash}</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}</div>`
+          : `<div class="empty-state">No exercises added yet.</div>`;
+
+        const habitsHtml = state.habits.length
+          ? `<div class="list-group">${state.habits.map((hb) => {
+              const taskId = `hb:${hb.id}`;
+              const checked = log.completed.includes(taskId);
+              return `
+                <div class="list-row ${checked ? 'done' : ''}">
+                  <button class="check-btn" data-toggle-task="${esc(taskId)}" aria-label="Complete ${esc(hb.name)}" aria-pressed="${checked}">
+                    <span class="check-box">${ICONS.check}</span>
+                  </button>
+                  <div class="row-main" style="cursor:pointer;" data-toggle-task="${esc(taskId)}">
+                    <div class="row-title">${esc(hb.name)}</div>
+                    ${hb.detail ? `<div class="row-sub">${esc(hb.detail)}</div>` : ''}
+                  </div>
+                  <div class="row-actions">
+                    <button class="icon-btn" data-edit-habit="${esc(hb.id)}" aria-label="Edit ${esc(hb.name)}">${ICONS.edit}</button>
+                    <button class="icon-btn danger" data-del-habit="${esc(hb.id)}" aria-label="Delete ${esc(hb.name)}">${ICONS.trash}</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}</div>`
+          : `<div class="empty-state">No daily habits yet. Add hydration, reading, sleep, or anything else.</div>`;
+
+        const goalsHtml = state.goals.length
+          ? state.goals.map((g) => {
+              const pctGoal = g.target > 0 ? clamp(Math.round((g.current / g.target) * 100), 0, 100) : 0;
+              return `
+                <div class="goal-item">
+                  <div class="goal-top">
+                    <div>
+                      <div style="font-size:15px;font-weight:600;">${esc(g.name)}</div>
+                      <div class="small tabular">${pctGoal}% toward ${g.target} ${esc(g.unit)}</div>
+                    </div>
+                    <div class="goal-val tabular">${g.current} <span class="small">/ ${g.target} ${esc(g.unit)}</span></div>
+                  </div>
+                  <div class="bar-track" style="margin-bottom:10px;">
+                    <div class="bar-fill" style="transform:scaleX(${(pctGoal / 100).toFixed(3)})"></div>
+                  </div>
+                  <div class="btn-row" style="justify-content:space-between;">
+                    <div class="btn-row">
+                      <button class="btn btn-secondary btn-sm" data-goal-step="${esc(g.id)}" data-delta="-1">−1</button>
+                      <button class="btn btn-secondary btn-sm" data-goal-step="${esc(g.id)}" data-delta="1">+1</button>
+                      <button class="btn btn-primary btn-sm" data-goal-log="${esc(g.id)}">Update</button>
+                    </div>
+                    <div class="btn-row" style="gap:2px;">
+                      <button class="icon-btn" data-edit-goal="${esc(g.id)}" aria-label="Edit ${esc(g.name)}">${ICONS.edit}</button>
+                      <button class="icon-btn danger" data-del-goal="${esc(g.id)}" aria-label="Delete ${esc(g.name)}">${ICONS.trash}</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : `<div class="empty-state">No personal goal trackers yet.</div>`;
+
+        return `
+          <div class="view-stack">
+            <div class="page-intro">
+              <div>
+                <h1 class="greeting">Fitness &amp; Habits</h1>
+                <p class="meta-line">Editable routines, built-in timer, and custom goal targets</p>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="col-stack">
+                <section class="card" aria-label="Exercises">
+                  <div class="card-header">
+                    <h2 class="section-title">Exercises</h2>
+                    <button class="btn btn-primary btn-sm" id="add-exercise-btn">${ICONS.plus}<span>Add</span></button>
+                  </div>
+                  ${exercisesHtml}
+                </section>
+
+                <section class="card" aria-label="Daily habits">
+                  <div class="card-header">
+                    <h2 class="section-title">Daily Habits</h2>
+                    <button class="btn btn-secondary btn-sm" id="add-habit-btn">${ICONS.plus}<span>Add</span></button>
+                  </div>
+                  ${habitsHtml}
+                </section>
+              </div>
+
+              <div class="col-stack">
+                <section class="card" aria-label="Countdown timer">
+                  <div class="card-header">
+                    <h2 class="section-title">Timer</h2>
+                    <button class="btn btn-ghost btn-sm" id="timer-sound-btn">${state.timer.sound ? 'Sound On' : 'Muted'}</button>
+                  </div>
+                  <div class="timer-layout">
+                    <div class="timer-ring-wrap">
+                      ${renderRing(pct, 156, 9, `
+                        <div class="timer-display">
+                          <span class="timer-clock tabular" id="timer-clock">${formatClock(timerRun.remaining)}</span>
+                          <span class="timer-label" id="timer-state">${timerRun.running ? 'Running' : 'Ready'}</span>
+                        </div>
+                      `)}
+                    </div>
+                    <div class="segmented" role="group" aria-label="Timer presets">
+                      ${[30, 45, 60].map((s) => `
+                        <button class="${timerRun.total === s ? 'active' : ''}" data-timer-preset="${s}">${s}s</button>
+                      `).join('')}
+                    </div>
+                    <div class="btn-row" style="width:100%;justify-content:center;">
+                      <button class="btn btn-secondary btn-sm" data-timer-adjust="-5">−5s</button>
+                      <button class="btn btn-primary" id="timer-start-btn" style="min-width:116px;">${timerRun.running ? 'Pause' : 'Start'}</button>
+                      <button class="btn btn-secondary" id="timer-reset-btn">Reset</button>
+                      <button class="btn btn-secondary btn-sm" data-timer-adjust="5">+5s</button>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="card" aria-label="Personal goal trackers">
+                  <div class="card-header">
+                    <h2 class="section-title">Personal Goals</h2>
+                    <button class="btn btn-secondary btn-sm" id="add-goal-btn">${ICONS.plus}<span>Add</span></button>
+                  </div>
+                  ${goalsHtml}
+                </section>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderStudy() {
+        const exam = state.exam;
+        const projected = Number(exam.internalScore || 0) + Number(exam.theoryScore || 0);
+        const totalMax = Number(exam.internalMax || 0) + Number(exam.theoryMax || 0);
+        const target = Number(exam.targetScore || 0);
+        const gap = target - Number(exam.internalScore || 0);
+        const onTrack = projected >= target;
+
+        if (!state.activeSubjectId && state.subjects.length) {
+          state.activeSubjectId = state.subjects[0].id;
+        }
+        const activeSub = state.subjects.find((s) => s.id === state.activeSubjectId) || state.subjects[0] || null;
+        const overallStats = getSyllabusStats();
+        const subStats = activeSub ? getSyllabusStats(activeSub) : { done: 0, total: 0, pct: 0 };
+        const labels = activeSub && Array.isArray(activeSub.labels) && activeSub.labels.length === 3
+          ? activeSub.labels
+          : state.chapterLabels;
+
+        const hasPhysics = state.subjects.some((s) => s.name.toLowerCase().includes('physics'));
+
+        return `
+          <div class="view-stack">
+            <div class="page-intro">
+              <div>
+                <h1 class="greeting">Study</h1>
+                <p class="meta-line">Target score calculator and chapter syllabus tracker</p>
+              </div>
+              <div class="btn-row">
+                ${!hasPhysics ? `<button class="btn btn-secondary btn-sm" id="load-physics-btn">Load Class 12 Physics</button>` : ''}
+                <button class="btn btn-primary btn-sm" id="add-subject-btn">${ICONS.plus}<span>Subject</span></button>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="col-stack">
+                <section class="card" aria-label="Target score calculator">
+                  <div class="card-header">
+                    <h2 class="section-title">Target Score Calculator</h2>
+                    <span class="small tabular">Target: ${target}/${exam.maxScore}</span>
+                  </div>
+                  <div class="calc-grid">
+                    <div class="field">
+                      <label for="calc-internal">Practical / Internal (max ${exam.internalMax})</label>
+                      <input id="calc-internal" class="input tabular" type="number" min="0" max="${exam.internalMax}" value="${exam.internalScore}" />
+                    </div>
+                    <div class="field">
+                      <label for="calc-theory">Theory / Final (max ${exam.theoryMax})</label>
+                      <input id="calc-theory" class="input tabular" type="number" min="0" max="${exam.theoryMax}" value="${exam.theoryScore}" />
+                    </div>
+                    <div class="field">
+                      <label for="calc-int-max">Max Internal</label>
+                      <input id="calc-int-max" class="input tabular" type="number" min="0" max="200" value="${exam.internalMax}" />
+                    </div>
+                    <div class="field">
+                      <label for="calc-th-max">Max Theory</label>
+                      <input id="calc-th-max" class="input tabular" type="number" min="0" max="200" value="${exam.theoryMax}" />
+                    </div>
+                  </div>
+                  <div class="calc-result">
+                    <div>
+                      <div class="small">Projected Total</div>
+                      <div class="calc-total tabular" id="calc-total">${projected} <span class="muted">/ ${totalMax}</span></div>
+                    </div>
+                    <div style="text-align:right;">
+                      <div style="font-size:13px;font-weight:600;color:${onTrack ? 'var(--accent)' : 'var(--text-2)'};" id="calc-status">
+                        ${onTrack ? 'Meets target score' : `${target - projected} marks below target`}
+                      </div>
+                      <div class="small tabular" id="calc-needed">
+                        Need ${Math.max(0, gap)}/${exam.theoryMax} in theory
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="card" aria-label="Overall syllabus completion">
+                  <div class="card-header" style="margin-bottom:8px;">
+                    <h2 class="section-title">Overall Syllabus</h2>
+                    <span class="tabular" style="font-size:16px;font-weight:700;">${overallStats.pct}%</span>
+                  </div>
+                  <div class="bar-track">
+                    <div class="bar-fill" style="transform:scaleX(${(overallStats.pct / 100).toFixed(3)})"></div>
+                  </div>
+                  <p class="small tabular" style="margin:8px 0 0;">${overallStats.done} of ${overallStats.total} items checked across ${state.subjects.length} subject${state.subjects.length === 1 ? '' : 's'}</p>
+                </section>
+              </div>
+
+              <section class="card" aria-label="Subjects and chapters">
+                <div class="card-header" style="margin-bottom:10px;">
+                  <h2 class="section-title">Chapters</h2>
+                  <div class="btn-row">
+                    ${activeSub ? `<button class="btn btn-ghost btn-sm" id="edit-labels-btn">Labels</button>` : ''}
+                    ${activeSub ? `<button class="btn btn-secondary btn-sm" id="add-chapter-btn">${ICONS.plus}<span>Chapter</span></button>` : ''}
+                  </div>
+                </div>
+
+                ${state.subjects.length ? `
+                  <div class="subject-scroll" style="margin-bottom:12px;">
+                    ${state.subjects.map((sub) => {
+                      const st = getSyllabusStats(sub);
+                      return `
+                        <button class="subject-tab ${activeSub && sub.id === activeSub.id ? 'active' : ''}" data-select-subject="${esc(sub.id)}">
+                          <span>${esc(sub.name)}</span>
+                          <span class="small tabular">${st.pct}%</span>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                ` : ''}
+
+                ${activeSub ? `
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+                    <div class="small tabular">${esc(activeSub.name)} · ${subStats.done}/${subStats.total} complete (${subStats.pct}%)</div>
+                    <div class="btn-row" style="gap:0;">
+                      <button class="icon-btn" id="edit-subject-btn" aria-label="Rename subject">${ICONS.edit}</button>
+                      <button class="icon-btn danger" id="del-subject-btn" aria-label="Delete subject">${ICONS.trash}</button>
+                    </div>
+                  </div>
+                  <div class="bar-track" style="margin-bottom:10px;">
+                    <div class="bar-fill" style="transform:scaleX(${(subStats.pct / 100).toFixed(3)})"></div>
+                  </div>
+
+                  ${activeSub.chapters.length ? activeSub.chapters.map((ch, idx) => `
+                    <div class="chapter-item">
+                      <div class="chapter-top">
+                        <div class="chapter-name"><span class="small tabular" style="margin-right:6px;">${idx + 1}.</span>${esc(ch.name)}</div>
+                        <button class="icon-btn danger" style="min-width:38px;min-height:38px;" data-del-chapter="${esc(ch.id)}" aria-label="Delete ${esc(ch.name)}">${ICONS.trash}</button>
+                      </div>
+                      <div class="toggle-row">
+                        ${labels.map((lbl, li) => {
+                          const on = Boolean(ch.checks && ch.checks[li]);
+                          return `
+                            <button class="pill-toggle ${on ? 'active' : ''}" data-toggle-ch="${esc(ch.id)}" data-idx="${li}" aria-pressed="${on}">
+                              ${on ? '✓ ' : ''}${esc(lbl)}
+                            </button>
+                          `;
+                        }).join('')}
+                      </div>
+                    </div>
+                  `).join('') : `<div class="empty-state">No chapters in this subject yet.</div>`}
+                ` : `
+                  <div class="empty-state">
+                    <p style="margin:0 0 12px;">Add a custom subject or load the Class 12 CBSE Physics preset.</p>
+                    <button class="btn btn-primary btn-sm" id="load-physics-empty-btn">Load Class 12 Physics (14 Ch.)</button>
+                  </div>
+                `}
+              </section>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderProgress() {
+        const today = new Date();
+        const todayKey = toDateKey(today);
+        const days = [];
+        for (let i = 29; i >= 0; i--) {
+          const d = addDays(today, -i);
+          const key = toDateKey(d);
+          days.push({ key, day: d.getDate(), label: d.toLocaleDateString(undefined, { month: 'short' }), status: getDayStatus(key) });
+        }
+
+        const activeDays = days.filter((d) => d.status.code.startsWith('completed')).length;
+        const streaks = computeStreaks();
+        const xp = computeTotalXP();
+        const rank = getRankInfo(xp);
+
+        const sel = days.find((d) => d.key === selectedHeatmapDay) || days[days.length - 1];
+        const selLog = getDayLog(sel.key);
+
+        const prsHtml = state.prs.length
+          ? `<div class="list-group">${state.prs.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).map((pr) => `
+              <div class="list-row">
+                <div class="row-main">
+                  <div class="row-title">${esc(pr.title)}</div>
+                  <div class="row-sub tabular">${esc(formatShortDate(pr.date || todayKey))}${pr.note ? ` · ${esc(pr.note)}` : ''}</div>
+                </div>
+                <strong class="tabular" style="font-size:15px;color:var(--accent);margin-right:4px;">${esc(pr.value)} ${esc(pr.unit || '')}</strong>
+                <button class="icon-btn danger" data-del-pr="${esc(pr.id)}" aria-label="Delete ${esc(pr.title)}">${ICONS.trash}</button>
+              </div>
+            `).join('')}</div>`
+          : `<div class="empty-state">No records logged yet. Log a PR or milestone anytime.</div>`;
+
+        return `
+          <div class="view-stack">
+            <div class="page-intro">
+              <div>
+                <h1 class="greeting">Progress &amp; Data</h1>
+                <p class="meta-line">30-day consistency heatmap, personal records, and offline backups</p>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="col-stack">
+                <section class="card" aria-label="30-day heatmap">
+                  <div class="card-header">
+                    <h2 class="section-title">Last 30 Days</h2>
+                    <span class="small tabular">${activeDays} active · ${rank.current.name}</span>
+                  </div>
+                  <div class="stats-strip" style="margin-top:0;margin-bottom:14px;padding-top:0;border-top:0;">
+                    <div class="stat-item"><div class="stat-label">Streak</div><div class="stat-value tabular">${streaks.current}d</div></div>
+                    <div class="stat-item"><div class="stat-label">Longest</div><div class="stat-value tabular">${streaks.longest}d</div></div>
+                    <div class="stat-item"><div class="stat-label">Total XP</div><div class="stat-value tabular">${xp}</div></div>
+                  </div>
+                  <div class="heatmap-grid" role="grid" aria-label="30 day activity grid">
+                    ${days.map((d) => {
+                      const cls = [
+                        'hm-cell',
+                        d.status.code !== 'empty' ? d.status.code : '',
+                        d.key === todayKey ? 'today' : '',
+                        d.key === sel.key ? 'selected' : ''
+                      ].filter(Boolean).join(' ');
+                      return `
+                        <button class="${cls}" data-hm-day="${d.key}" aria-label="${esc(formatShortDate(d.key))}: ${esc(d.status.label)}">
+                          <span class="tabular">${d.day}</span>
+                          <span class="hm-sub">${d.status.code === 'rest' ? 'Rest' : d.status.code === 'missed' ? 'Miss' : esc(d.label)}</span>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                  <div class="legend-row">
+                    <span class="legend-item"><span class="legend-swatch" style="background:var(--accent);"></span>Completed</span>
+                    <span class="legend-item"><span class="legend-swatch" style="background:var(--rest-bg);border:1px solid rgba(138,180,232,0.35);"></span>Rest Day</span>
+                    <span class="legend-item"><span class="legend-swatch" style="background:var(--danger-bg);border:1px solid rgba(225,82,98,0.4);"></span>Missed</span>
+                  </div>
+                  <div class="day-detail">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+                      <strong style="font-size:14px;">${esc(formatShortDate(sel.key))}</strong>
+                      <span class="small tabular">${esc(sel.status.label)} · ${selLog.completed.length} checked</span>
+                    </div>
+                    <div class="btn-row">
+                      <button class="btn btn-secondary btn-sm" data-set-day-status="completed" data-day="${sel.key}">Mark Completed</button>
+                      <button class="btn btn-secondary btn-sm" data-set-day-status="rest" data-day="${sel.key}">Rest Day</button>
+                      <button class="btn btn-secondary btn-sm" data-set-day-status="missed" data-day="${sel.key}">Missed</button>
+                      <button class="btn btn-ghost btn-sm" data-set-day-status="" data-day="${sel.key}">Auto</button>
+                    </div>
+                  </div>
+                </section>
+              </div>
+
+              <div class="col-stack">
+                <section class="card" aria-label="Personal records log">
+                  <div class="card-header">
+                    <h2 class="section-title">Records &amp; Milestones</h2>
+                    <button class="btn btn-primary btn-sm" id="add-pr-btn">${ICONS.plus}<span>Log PR</span></button>
+                  </div>
+                  ${prsHtml}
+                </section>
+
+                <section class="card" aria-label="Data backup and reset">
+                  <div class="card-header" style="margin-bottom:8px;">
+                    <h2 class="section-title">Backup &amp; Portability</h2>
+                  </div>
+                  <p class="muted" style="margin:0 0 14px;">All data stays 100% on your device in localStorage. Export a JSON backup anytime.</p>
+                  <div class="btn-row" style="margin-bottom:10px;">
+                    <button class="btn btn-secondary" id="export-json-btn">${ICONS.download}<span>Export JSON</span></button>
+                    <button class="btn btn-secondary" id="import-json-btn">${ICONS.upload}<span>Import JSON</span></button>
+                  </div>
+                  <div class="btn-row">
+                    <button class="btn btn-secondary btn-sm" id="export-html-btn">Download Single-File HTML</button>
+                    <button class="btn btn-danger btn-sm" id="reset-app-btn">Reset App</button>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function render() {
+        applyAccent(state.profile.accent);
+        renderNav();
+        const main = document.getElementById('app-main');
+        if (!main) return;
+        if (activeTab === 'home') main.innerHTML = renderHome();
+        else if (activeTab === 'fitness') main.innerHTML = renderFitness();
+        else if (activeTab === 'study') main.innerHTML = renderStudy();
+        else main.innerHTML = renderProgress();
+      }
+
+      /* =====================================================================
+         8. MODALS & EDITORS
+      ===================================================================== */
+      function closeModal() {
+        const root = document.getElementById('modal-root');
+        if (root) root.innerHTML = '';
+      }
+
+      function openModal(title, bodyHtml) {
+        const root = document.getElementById('modal-root');
+        if (!root) return;
+        root.innerHTML = `
+          <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+            <div class="modal-card">
+              <div class="modal-handle"></div>
+              <div class="modal-head">
+                <h2 class="modal-title">${esc(title)}</h2>
+                <button class="icon-btn" data-close-modal aria-label="Close">${ICONS.close}</button>
+              </div>
+              ${bodyHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      function openConfirm(title, message, confirmLabel, onConfirm, isDanger = false) {
+        openModal(title, `
+          <p class="muted" style="margin:0 0 18px;font-size:14px;line-height:1.55;">${esc(message)}</p>
+          <div class="btn-row" style="justify-content:flex-end;">
+            <button class="btn btn-secondary" data-close-modal>Cancel</button>
+            <button class="btn ${isDanger ? 'btn-danger' : 'btn-primary'}" id="confirm-yes-btn">${esc(confirmLabel)}</button>
+          </div>
+        `);
+        const yes = document.getElementById('confirm-yes-btn');
+        if (yes) yes.onclick = () => { closeModal(); onConfirm(); };
+      }
+
+      function openSettingsModal() {
+        const dayBtns = DAY_ORDER.map((d) => {
+          const active = state.trainingDays.includes(d);
+          return `<button type="button" class="day-btn ${active ? 'active' : ''}" data-set-day="${d}">${DAY_NAMES[d]}<span>${active ? 'Train' : 'Rest'}</span></button>`;
+        }).join('');
+
+        openModal('Settings', `
+          <form id="settings-form" class="form-stack">
+            <div class="form-row-2">
+              <div class="field">
+                <label for="st-name">Your Name</label>
+                <input id="st-name" class="input" value="${esc(state.profile.name)}" required />
+              </div>
+              <div class="field">
+                <label for="st-greet">Greeting</label>
+                <input id="st-greet" class="input" value="${esc(state.profile.greetingPrefix)}" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Accent Color</label>
+              <div class="swatch-grid">
+                ${Object.entries(ACCENTS).map(([k, a]) => `
+                  <button type="button" class="swatch-btn ${state.profile.accent === k ? 'active' : ''}" data-pick-accent="${k}">
+                    <span class="swatch-dot" style="background:${a.hex};"></span>
+                    <span>${a.label}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Active Goal Modes</label>
+              <div class="form-stack" style="gap:8px;">
+                <button type="button" class="toggle-card ${state.profile.modes.fitness ? 'active' : ''}" id="st-mode-fitness">
+                  <div>
+                    <div style="font-size:14px;font-weight:600;">Fitness &amp; Habits</div>
+                    <div class="small">Exercises, timer, daily habits, PRs</div>
+                  </div>
+                  <span class="switch"></span>
+                </button>
+                <button type="button" class="toggle-card ${state.profile.modes.study ? 'active' : ''}" id="st-mode-study">
+                  <div>
+                    <div style="font-size:14px;font-weight:600;">Study &amp; Exams</div>
+                    <div class="small">Score calculator, subjects, chapters</div>
+                  </div>
+                  <span class="switch"></span>
+                </button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="st-exam-name">Goal / Exam Name</label>
+              <input id="st-exam-name" class="input" value="${esc(state.exam.name)}" />
+            </div>
+
+            <div class="form-row-2">
+              <div class="field">
+                <label for="st-exam-date">Target Date</label>
+                <input id="st-exam-date" class="input tabular" type="date" value="${esc(state.exam.date)}" />
+              </div>
+              <div class="field">
+                <label for="st-exam-target">Target Score (/${state.exam.maxScore})</label>
+                <input id="st-exam-target" class="input tabular" type="number" min="1" max="500" value="${state.exam.targetScore}" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Training Days vs. Rest Days</label>
+              <div class="days-grid" id="st-days-grid">${dayBtns}</div>
+            </div>
+
+            <div class="divider" style="margin:4px 0;"></div>
+
+            <div class="btn-row" style="justify-content:space-between;">
+              <button type="button" class="btn btn-ghost btn-sm" id="reopen-wizard-btn">Setup Wizard</button>
+              ${!isInstalledPWA ? `<button type="button" class="btn btn-secondary btn-sm" id="st-install-btn">Install App</button>` : ''}
+            </div>
+
+            <div class="btn-row" style="justify-content:flex-end;">
+              <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+              <button type="submit" class="btn btn-primary">Save Settings</button>
+            </div>
+          </form>
+        `);
+
+        let draftFitness = state.profile.modes.fitness;
+        let draftStudy = state.profile.modes.study;
+        let draftAccent = state.profile.accent;
+        const draftDays = new Set(state.trainingDays);
+
+        document.querySelectorAll('[data-pick-accent]').forEach((btn) => {
+          btn.onclick = () => {
+            draftAccent = btn.getAttribute('data-pick-accent');
+            applyAccent(draftAccent);
+            document.querySelectorAll('[data-pick-accent]').forEach((b) => b.classList.toggle('active', b === btn));
+          };
+        });
+
+        const fitBtn = document.getElementById('st-mode-fitness');
+        const styBtn = document.getElementById('st-mode-study');
+        fitBtn.onclick = () => {
+          if (draftFitness && !draftStudy) { toast('Keep at least one mode active'); return; }
+          draftFitness = !draftFitness;
+          fitBtn.classList.toggle('active', draftFitness);
+        };
+        styBtn.onclick = () => {
+          if (draftStudy && !draftFitness) { toast('Keep at least one mode active'); return; }
+          draftStudy = !draftStudy;
+          styBtn.classList.toggle('active', draftStudy);
+        };
+
+        document.querySelectorAll('[data-set-day]').forEach((btn) => {
+          btn.onclick = () => {
+            const d = Number(btn.getAttribute('data-set-day'));
+            if (draftDays.has(d)) draftDays.delete(d);
+            else draftDays.add(d);
+            const on = draftDays.has(d);
+            btn.classList.toggle('active', on);
+            btn.querySelector('span').textContent = on ? 'Train' : 'Rest';
+          };
+        });
+
+        const wizBtn = document.getElementById('reopen-wizard-btn');
+        if (wizBtn) wizBtn.onclick = () => { closeModal(); openWizard(); };
+
+        const instBtn = document.getElementById('st-install-btn');
+        if (instBtn) instBtn.onclick = () => { closeModal(); triggerInstall(); };
+
+        document.getElementById('settings-form').onsubmit = (e) => {
+          e.preventDefault();
+          state.profile.name = document.getElementById('st-name').value.trim() || 'Champion';
+          state.profile.greetingPrefix = document.getElementById('st-greet').value.trim() || 'Welcome back';
+          state.profile.accent = draftAccent;
+          state.profile.modes.fitness = draftFitness;
+          state.profile.modes.study = draftStudy;
+          state.exam.name = document.getElementById('st-exam-name').value.trim() || 'My Target Goal';
+          state.exam.date = document.getElementById('st-exam-date').value || '2027-02-17';
+          state.exam.targetScore = clamp(Number(document.getElementById('st-exam-target').value) || 95, 1, 500);
+          state.trainingDays = Array.from(draftDays);
+          saveState();
+          closeModal();
+          render();
+          toast('Settings saved');
+        };
+      }
+
+      function openExerciseModal(existing = null) {
+        openModal(existing ? 'Edit Exercise' : 'Add Exercise', `
+          <form id="ex-form" class="form-stack">
+            <div class="field">
+              <label for="ex-name">Exercise Name</label>
+              <input id="ex-name" class="input" value="${esc(existing ? existing.name : '')}" placeholder="e.g., Push-ups, Yoga Flow, Running" required />
+            </div>
+            <div class="field">
+              <label for="ex-detail">Sets / Reps / Note</label>
+              <input id="ex-detail" class="input" value="${esc(existing ? existing.detail : '')}" placeholder="e.g., 3 sets × 12 reps" />
+            </div>
+            <div class="form-row-2">
+              <button type="button" class="toggle-card ${existing && existing.trackKg ? 'active' : ''}" id="ex-track-kg">
+                <span style="font-size:13px;font-weight:600;">Track kg</span>
+                <span class="switch"></span>
+              </button>
+              <button type="button" class="toggle-card ${existing && existing.trackSec ? 'active' : ''}" id="ex-track-sec">
+                <span style="font-size:13px;font-weight:600;">Track seconds</span>
+                <span class="switch"></span>
+              </button>
+            </div>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="ex-kg">Starting kg</label>
+                <input id="ex-kg" class="input tabular" type="number" min="0" step="0.5" value="${existing ? existing.kg : 0}" />
+              </div>
+              <div class="field">
+                <label for="ex-sec">Seconds / Timer</label>
+                <input id="ex-sec" class="input tabular" type="number" min="5" step="5" value="${existing ? (existing.sec || existing.timerSec || 45) : 45}" />
+              </div>
+            </div>
+            <div class="btn-row" style="justify-content:flex-end;">
+              <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+              <button type="submit" class="btn btn-primary">${existing ? 'Save' : 'Add Exercise'}</button>
+            </div>
+          </form>
+        `);
+        let trackKg = existing ? Boolean(existing.trackKg) : false;
+        let trackSec = existing ? Boolean(existing.trackSec) : false;
+        const kgBtn = document.getElementById('ex-track-kg');
+        const secBtn = document.getElementById('ex-track-sec');
+        kgBtn.onclick = () => { trackKg = !trackKg; kgBtn.classList.toggle('active', trackKg); };
+        secBtn.onclick = () => { trackSec = !trackSec; secBtn.classList.toggle('active', trackSec); };
+
+        document.getElementById('ex-form').onsubmit = (e) => {
+          e.preventDefault();
+          const name = document.getElementById('ex-name').value.trim();
+          if (!name) return;
+          const payload = {
+            id: existing ? existing.id : uid('ex'),
+            name,
+            detail: document.getElementById('ex-detail').value.trim(),
+            trackKg,
+            kg: Math.max(0, Number(document.getElementById('ex-kg').value) || 0),
+            trackSec,
+            sec: Math.max(0, Number(document.getElementById('ex-sec').value) || 0),
+            timerSec: Math.max(5, Number(document.getElementById('ex-sec').value) || 45)
+          };
+          if (existing) {
+            const idx = state.exercises.findIndex((x) => x.id === existing.id);
+            if (idx >= 0) state.exercises[idx] = payload;
+          } else {
+            state.exercises.push(payload);
+          }
+          saveState();
+          closeModal();
+          render();
+          toast(existing ? 'Exercise updated' : 'Exercise added');
+        };
+      }
+
+      function openHabitModal(existing = null) {
+        openModal(existing ? 'Edit Habit' : 'Add Daily Habit', `
+          <form id="hb-form" class="form-stack">
+            <div class="field">
+              <label for="hb-name">Habit Name</label>
+              <input id="hb-name" class="input" value="${esc(existing ? existing.name : '')}" placeholder="e.g., Reading, Skincare, Hydration" required />
+            </div>
+            <div class="field">
+              <label for="hb-detail">Target / Note</label>
+              <input id="hb-detail" class="input" value="${esc(existing ? existing.detail : '')}" placeholder="e.g., 20 pages before sleep" />
+            </div>
+            <div class="btn-row" style="justify-content:flex-end;">
+              <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+              <button type="submit" class="btn btn-primary">${existing ? 'Save' : 'Add Habit'}</button>
+            </div>
+          </form>
+        `);
+        document.getElementById('hb-form').onsubmit = (e) => {
+          e.preventDefault();
+          const name = document.getElementById('hb-name').value.trim();
+          if (!name) return;
+          const payload = {
+            id: existing ? existing.id : uid('hb'),
+            name,
+            detail: document.getElementById('hb-detail').value.trim()
+          };
+          if (existing) {
+            const idx = state.habits.findIndex((h) => h.id === existing.id);
+            if (idx >= 0) state.habits[idx] = payload;
+          } else {
+            state.habits.push(payload);
+          }
+          saveState();
+          closeModal();
+          render();
+          toast(existing ? 'Habit updated' : 'Habit added');
+        };
+      }
+
+      function openGoalModal(existing = null) {
+        openModal(existing ? 'Edit Goal Tracker' : 'Add Goal Tracker', `
+          <form id="gl-form" class="form-stack">
+            <div class="field">
+              <label for="gl-name">Goal Name</label>
+              <input id="gl-name" class="input" value="${esc(existing ? existing.name : '')}" placeholder="e.g., Loaded Carry PR, Plank Hold" required />
+            </div>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="gl-current">Current</label>
+                <input id="gl-current" class="input tabular" type="number" step="0.5" value="${existing ? existing.current : 0}" />
+              </div>
+              <div class="field">
+                <label for="gl-target">Target</label>
+                <input id="gl-target" class="input tabular" type="number" step="0.5" value="${existing ? existing.target : 30}" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="gl-unit">Unit</label>
+              <input id="gl-unit" class="input" value="${esc(existing ? existing.unit : 'kg')}" placeholder="kg, sec, mins, km" />
+            </div>
+            <div class="btn-row" style="justify-content:flex-end;">
+              <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+              <button type="submit" class="btn btn-primary">${existing ? 'Save' : 'Add Goal'}</button>
+            </div>
+          </form>
+        `);
+        document.getElementById('gl-form').onsubmit = (e) => {
+          e.preventDefault();
+          const name = document.getElementById('gl-name').value.trim();
+          if (!name) return;
+          const payload = {
+            id: existing ? existing.id : uid('gl'),
+            name,
+            current: Number(document.getElementById('gl-current').value) || 0,
+            target: Math.max(1, Number(document.getElementById('gl-target').value) || 1),
+            unit: document.getElementById('gl-unit').value.trim()
+          };
+          if (existing) {
+            const idx = state.goals.findIndex((g) => g.id === existing.id);
+            if (idx >= 0) state.goals[idx] = payload;
+          } else {
+            state.goals.push(payload);
+          }
+          saveState();
+          closeModal();
+          render();
+          toast(existing ? 'Goal updated' : 'Goal added');
+        };
+      }
+
+      function openLogGoalModal(goal) {
+        openModal(`Log ${goal.name}`, `
+          <form id="gl-log-form" class="form-stack">
+            <div class="field">
+              <label for="gl-new-val">New Value (${esc(goal.unit)})</label>
+              <input id="gl-new-val" class="input tabular" type="number" step="0.5" value="${goal.current}" required />
+            </div>
+            <div class="field">
+              <label for="gl-note">Milestone Note (optional)</label>
+              <input id="gl-note" class="input" placeholder="e.g., Clean 30s hold" />
+            </div>
+            <div class="btn-row" style="justify-content:flex-end;">
+              <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+              <button type="submit" class="btn btn-primary">Save</button>
+            </div>
+          </form>
+        `);
+        document.getElementById('gl-log-form').onsubmit = (e) => {
+          e.preventDefault();
+          const val = Number(document.getElementById('gl-new-val').value) || 0;
+          const prev = goal.current;
+          goal.current = val;
+          if (val > prev) {
+            state.prs.push({
+              id: uid('pr'),
+              title: goal.name,
+              value: val,
+              unit: goal.unit,
+              date: toDateKey(),
+              note: document.getElementById('gl-note').value.trim()
+            });
+            toast(`New PR logged: ${val} ${goal.unit}`);
+          } else {
+            toast('Goal updated');
+          }
+          saveState();
+          closeModal();
+          render();
+        };
+      }
+
+      function openSubjectModal(existing = null) {
+        openModal(existing ? 'Rename Subject' : 'Add Subject', `
+          <form id="sub-form" class="form-stack">
+            <div class="field">
+              <label for="sub-name">Subject Name</label>
+              <input id="sub-name" class="input" value="${esc(existing ? existing.name : '')}" placeholder="e.g., Mathematics, Chemistry, Biology" required />
+            </div>
+            <div class="btn-row" style="justify-content:flex-end;">
+              <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+              <button type="submit" class="btn btn-primary">${existing ? 'Save' : 'Add Subject'}</button>
+            </div>
+          </form>
+        `);
+        document.getElementById('sub-form').onsubmit = (e) => {
+          e.preventDefault();
+          const name = document.getElementById('sub-name').value.trim();
+          if (!name) return;
+          if (existing) {
+            existing.name = name;
+          } else {
+            const sub = { id: uid('sub'), name, labels: state.chapterLabels.slice(), chapters: [] };
+            state.subjects.push(sub);
+            state.activeSubjectId = sub.id;
+          }
+          saveState();
+          closeModal();
+          render();
+          toast(existing ? 'Subject renamed' : 'Subject added');
+        };
+      }
+
+      function openChapterModal(subject) {
+        openModal(`Add Chapter — ${subject.name}`, `
+          <form id="ch-form" class="form-stack">
+            <div class="field">
+              <label for="ch-name">Chapter Name</label>
+              <input id="ch-name" class="input" placeholder="e.g., Rotational Motion" required />
+            </div>
+            <div class="btn-row" style="justify-content:flex-end;">
+              <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+              <button type="submit" class="btn btn-primary">Add Chapter</button>
+            </div>
+          </form>
+        `);
+        document.getElementById('ch-form').onsubmit = (e) => {
+          e.preventDefault();
+          const name = document.getElementById('ch-name').value.trim();
+          if (!name) return;
+          subject.chapters.push({ id: uid('ch'), name, checks: [false, false, false] });
+          saveState();
+          closeModal();
+          render();
+          toast('Chapter added');
+        };
+      }
+
+      function openLabelsModal(subject) {
+        const cur = Array.isArray(subject.labels) && subject.labels.length === 3 ? subject.labels : state.chapterLabels;
+        openModal('Customize 3 Chapter Checks', `
+          <form id="lbl-form" class="form-stack">
+            <div class="field">
+              <label for="lbl-0">Check 1</label>
+              <input id="lbl-0" class="input" value="${esc(cur[0])}" required />
+            </div>
+            <div class="field">
+              <label for="lbl-1">Check 2</label>
+              <input id="lbl-1" class="input" value="${esc(cur[1])}" required />
+            </div>
+            <div class="field">
+              <label for="lbl-2">Check 3</label>
+              <input id="lbl-2" class="input" value="${esc(cur[2])}" required />
+            </div>
+            <div class="btn-row" style="justify-content:flex-end;">
+              <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+              <button type="submit" class="btn btn-primary">Save Labels</button>
+            </div>
+          </form>
+        `);
+        document.getElementById('lbl-form').onsubmit = (e) => {
+          e.preventDefault();
+          subject.labels = [
+            document.getElementById('lbl-0').value.trim() || 'Concepts',
+            document.getElementById('lbl-1').value.trim() || 'Formulas',
+            document.getElementById('lbl-2').value.trim() || 'Practice'
+          ];
+          saveState();
+          closeModal();
+          render();
+          toast('Labels updated');
+        };
+      }
+
+      function openPrModal() {
+        openModal('Log Personal Record', `
+          <form id="pr-form" class="form-stack">
+            <div class="field">
+              <label for="pr-title">Title / Exercise / Milestone</label>
+              <input id="pr-title" class="input" placeholder="e.g., Loaded Carry, Mock Test Score" required />
+            </div>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="pr-val">Value</label>
+                <input id="pr-val" class="input tabular" placeholder="e.g., 24" required />
+              </div>
+              <div class="field">
+                <label for="pr-unit">Unit</label>
+                <input id="pr-unit" class="input" placeholder="kg, sec, %, marks" />
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="pr-date">Date</label>
+                <input id="pr-date" class="input tabular" type="date" value="${toDateKey()}" />
+              </div>
+              <div class="field">
+                <label for="pr-note">Note</label>
+                <input id="pr-note" class="input" placeholder="Optional" />
+              </div>
+            </div>
+            <div class="btn-row" style="justify-content:flex-end;">
+              <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+              <button type="submit" class="btn btn-primary">Save Record</button>
+            </div>
+          </form>
+        `);
+        document.getElementById('pr-form').onsubmit = (e) => {
+          e.preventDefault();
+          const title = document.getElementById('pr-title').value.trim();
+          const value = document.getElementById('pr-val').value.trim();
+          if (!title || !value) return;
+          state.prs.push({
+            id: uid('pr'),
+            title,
+            value,
+            unit: document.getElementById('pr-unit').value.trim(),
+            date: document.getElementById('pr-date').value || toDateKey(),
+            note: document.getElementById('pr-note').value.trim()
+          });
+          saveState();
+          closeModal();
+          render();
+          toast('Record logged');
+        };
+      }
+
+      /* =====================================================================
+         9. FIRST-TIME ONBOARDING WIZARD
+      ===================================================================== */
+      function openWizard() {
+        const root = document.getElementById('wizard-root');
+        if (!root) return;
+
+        let step = 1;
+        const draft = {
+          name: state.profile.name === 'Champion' && !state.onboarded ? '' : state.profile.name,
+          greetingPrefix: state.profile.greetingPrefix,
+          accent: state.profile.accent,
+          fitness: state.profile.modes.fitness,
+          study: state.profile.modes.study,
+          examName: state.exam.name,
+          examDate: state.exam.date,
+          examTarget: state.exam.targetScore,
+          trainingDays: new Set(state.trainingDays),
+          loadPhysics: state.subjects.some((s) => s.name.toLowerCase().includes('physics'))
+        };
+
+        function paint() {
+          applyAccent(draft.accent);
+          let body = '';
+          if (step === 1) {
+            body = `
+              <h1 class="greeting" style="margin-bottom:6px;">Set up Catalyst</h1>
+              <p class="muted" style="margin:0 0 20px;">Choose your name, accent color, and focus areas. Everything stays offline on your device.</p>
+              <div class="form-stack">
+                <div class="field">
+                  <label for="wiz-name">Your Name</label>
+                  <input id="wiz-name" class="input" placeholder="e.g., Alex" value="${esc(draft.name)}" />
+                </div>
+                <div class="field">
+                  <label>Theme Accent</label>
+                  <div class="swatch-grid">
+                    ${Object.entries(ACCENTS).map(([k, a]) => `
+                      <button type="button" class="swatch-btn ${draft.accent === k ? 'active' : ''}" data-wiz-accent="${k}">
+                        <span class="swatch-dot" style="background:${a.hex};"></span>
+                        <span>${a.label}</span>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Primary Goal Mode</label>
+                  <div class="form-stack" style="gap:8px;">
+                    <button type="button" class="toggle-card ${draft.fitness ? 'active' : ''}" id="wiz-fit">
+                      <div>
+                        <div style="font-size:14px;font-weight:600;">Fitness &amp; Habits</div>
+                        <div class="small">Workouts, timer, daily habits, PR tracker</div>
+                      </div>
+                      <span class="switch"></span>
+                    </button>
+                    <button type="button" class="toggle-card ${draft.study ? 'active' : ''}" id="wiz-sty">
+                      <div>
+                        <div style="font-size:14px;font-weight:600;">Study &amp; Exams</div>
+                        <div class="small">Score calculator, subjects, chapters</div>
+                      </div>
+                      <span class="switch"></span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `;
+          } else if (step === 2) {
+            body = `
+              <h1 class="greeting" style="margin-bottom:6px;">Target &amp; Schedule</h1>
+              <p class="muted" style="margin:0 0 20px;">Set your countdown target${draft.fitness ? ' and choose training vs. rest days' : ''}.</p>
+              <div class="form-stack">
+                <div class="field">
+                  <label for="wiz-exam-name">Goal / Exam Name</label>
+                  <input id="wiz-exam-name" class="input" value="${esc(draft.examName)}" placeholder="e.g., Board Exams 2027" />
+                </div>
+                <div class="form-row-2">
+                  <div class="field">
+                    <label for="wiz-exam-date">Target Date</label>
+                    <input id="wiz-exam-date" class="input tabular" type="date" value="${esc(draft.examDate)}" />
+                  </div>
+                  <div class="field">
+                    <label for="wiz-exam-target">Target Score (%)</label>
+                    <input id="wiz-exam-target" class="input tabular" type="number" min="1" max="100" value="${draft.examTarget}" />
+                  </div>
+                </div>
+                ${draft.fitness ? `
+                  <div class="field">
+                    <label>Weekly Training Schedule</label>
+                    <div class="days-grid">
+                      ${DAY_ORDER.map((d) => {
+                        const on = draft.trainingDays.has(d);
+                        return `<button type="button" class="day-btn ${on ? 'active' : ''}" data-wiz-day="${d}">${DAY_NAMES[d]}<span>${on ? 'Train' : 'Rest'}</span></button>`;
+                      }).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          } else {
+            body = `
+              <h1 class="greeting" style="margin-bottom:6px;">Starter Templates</h1>
+              <p class="muted" style="margin:0 0 20px;">You can add, edit, or delete every item at any time.</p>
+              <div class="form-stack">
+                ${draft.fitness ? `
+                  <div class="card" style="background:var(--surface-2);padding:14px;">
+                    <div style="font-size:14px;font-weight:600;margin-bottom:4px;">Zero-Equipment Starter Workout</div>
+                    <div class="small">Push-ups · Towel/Table Rows · Loaded Carries (kg &amp; sec) · Planks</div>
+                    <div class="small" style="margin-top:6px;">Daily habits: Hydration · Sleep · Reading · Skincare</div>
+                  </div>
+                ` : ''}
+                ${draft.study ? `
+                  <button type="button" class="toggle-card ${draft.loadPhysics ? 'active' : ''}" id="wiz-physics">
+                    <div>
+                      <div style="font-size:14px;font-weight:600;">Pre-load Class 12 CBSE Physics</div>
+                      <div class="small">14 chapters with Concepts, Formulas &amp; Practice checks</div>
+                    </div>
+                    <span class="switch"></span>
+                  </button>
+                ` : ''}
+                <div class="card" style="background:var(--surface-2);padding:14px;">
+                  <div style="font-size:14px;font-weight:600;">Summary</div>
+                  <div class="small" style="margin-top:4px;">
+                    Greeting: "${esc(draft.greetingPrefix)}, ${esc(draft.name || 'Champion')}"<br/>
+                    Target: ${esc(draft.examName)} · ${esc(formatShortDate(draft.examDate))}<br/>
+                    Modes: ${[draft.fitness ? 'Fitness/Habits' : '', draft.study ? 'Study/Exams' : ''].filter(Boolean).join(' + ')}
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+
+          root.innerHTML = `
+            <div class="wizard-overlay">
+              <div class="wizard-wrap">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+                  <span style="font-size:16px;font-weight:700;letter-spacing:-0.02em;">Catalyst</span>
+                  <span class="small tabular">Step ${step} of 3</span>
+                </div>
+                <div class="step-track">
+                  <div class="step-seg ${step >= 1 ? 'done' : ''}"></div>
+                  <div class="step-seg ${step >= 2 ? 'done' : ''}"></div>
+                  <div class="step-seg ${step >= 3 ? 'done' : ''}"></div>
+                </div>
+                <div class="card" style="padding:22px;">
+                  ${body}
+                  <div class="btn-row" style="justify-content:space-between;margin-top:22px;">
+                    ${step > 1
+                      ? `<button type="button" class="btn btn-secondary" id="wiz-back">Back</button>`
+                      : `<button type="button" class="btn btn-ghost btn-sm" id="wiz-skip">Skip</button>`
+                    }
+                    <button type="button" class="btn btn-primary" id="wiz-next">${step < 3 ? 'Next' : 'Get Started'}</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+
+          // Wire step listeners
+          if (step === 1) {
+            const nameEl = document.getElementById('wiz-name');
+            nameEl.oninput = () => { draft.name = nameEl.value; };
+            document.querySelectorAll('[data-wiz-accent]').forEach((b) => {
+              b.onclick = () => { draft.accent = b.getAttribute('data-wiz-accent'); paint(); };
+            });
+            document.getElementById('wiz-fit').onclick = () => {
+              if (draft.fitness && !draft.study) { toast('Keep at least one mode active'); return; }
+              draft.fitness = !draft.fitness; paint();
+            };
+            document.getElementById('wiz-sty').onclick = () => {
+              if (draft.study && !draft.fitness) { toast('Keep at least one mode active'); return; }
+              draft.study = !draft.study; paint();
+            };
+          } else if (step === 2) {
+            document.getElementById('wiz-exam-name').oninput = (e) => { draft.examName = e.target.value; };
+            document.getElementById('wiz-exam-date').oninput = (e) => { draft.examDate = e.target.value; };
+            document.getElementById('wiz-exam-target').oninput = (e) => { draft.examTarget = Number(e.target.value) || 95; };
+            document.querySelectorAll('[data-wiz-day]').forEach((b) => {
+              b.onclick = () => {
+                const d = Number(b.getAttribute('data-wiz-day'));
+                if (draft.trainingDays.has(d)) draft.trainingDays.delete(d);
+                else draft.trainingDays.add(d);
+                paint();
+              };
+            });
+          } else {
+            const physBtn = document.getElementById('wiz-physics');
+            if (physBtn) physBtn.onclick = () => { draft.loadPhysics = !draft.loadPhysics; paint(); };
+          }
+
+          const back = document.getElementById('wiz-back');
+          if (back) back.onclick = () => { step--; paint(); };
+
+          const skip = document.getElementById('wiz-skip');
+          if (skip) skip.onclick = () => {
+            state.onboarded = true;
+            saveState();
+            root.innerHTML = '';
+            render();
+          };
+
+          document.getElementById('wiz-next').onclick = () => {
+            if (step < 3) {
+              step++;
+              paint();
+              return;
+            }
+            const wasOnboarded = state.onboarded;
+            state.onboarded = true;
+            state.profile.name = draft.name.trim() || 'Champion';
+            state.profile.accent = draft.accent;
+            state.profile.modes.fitness = draft.fitness;
+            state.profile.modes.study = draft.study;
+            state.exam.name = draft.examName.trim() || 'Final Board Exams';
+            state.exam.date = draft.examDate || '2027-02-17';
+            state.exam.targetScore = clamp(draft.examTarget || 95, 1, 100);
+            state.trainingDays = Array.from(draft.trainingDays);
+            if (draft.study && draft.loadPhysics && !state.subjects.some((s) => s.name.toLowerCase().includes('physics'))) {
+              const p = buildPhysicsSubject();
+              state.subjects.unshift(p);
+              state.activeSubjectId = p.id;
+            } else if (!draft.loadPhysics && !wasOnboarded && state.subjects.length === 1 && state.subjects[0].name.toLowerCase().includes('physics')) {
+              state.subjects = [];
+              state.activeSubjectId = null;
+            }
+            saveState();
+            root.innerHTML = '';
+            render();
+            toast(`Welcome, ${state.profile.name}`);
+          };
+        }
+
+        paint();
+      }
+
+      /* =====================================================================
+         10. TIMER & LIVE COUNTDOWN
+      ===================================================================== */
+      function updateTimerDOM() {
+        const clock = document.getElementById('timer-clock');
+        const label = document.getElementById('timer-state');
+        const startBtn = document.getElementById('timer-start-btn');
+        if (clock) clock.textContent = formatClock(timerRun.remaining);
+        if (label) label.textContent = timerRun.running ? 'Running' : (timerRun.remaining === 0 ? 'Done' : 'Ready');
+        if (startBtn) startBtn.textContent = timerRun.running ? 'Pause' : 'Start';
+      }
+
+      function stopTimer() {
+        if (timerRun.intervalId) {
+          clearInterval(timerRun.intervalId);
+          timerRun.intervalId = null;
+        }
+        timerRun.running = false;
+      }
+
+      function toggleTimer() {
+        if (timerRun.running) {
+          timerRun.remaining = Math.max(0, Math.ceil((timerRun.endAt - Date.now()) / 1000));
+          stopTimer();
+          updateTimerDOM();
+          return;
+        }
+        if (timerRun.remaining <= 0) timerRun.remaining = timerRun.total;
+        timerRun.running = true;
+        timerRun.endAt = Date.now() + timerRun.remaining * 1000;
+        timerRun.intervalId = setInterval(() => {
+          const left = Math.max(0, Math.ceil((timerRun.endAt - Date.now()) / 1000));
+          timerRun.remaining = left;
+          if (activeTab === 'fitness') renderTimerRingOnly();
+          if (left <= 0) {
+            stopTimer();
+            playTimerAlert();
+            toast('Timer finished!');
+            if (activeTab === 'fitness') render();
+          }
+        }, 200);
+        updateTimerDOM();
+      }
+
+      function renderTimerRingOnly() {
+        const wrap = document.querySelector('.timer-ring-wrap');
+        if (!wrap) return;
+        const pct = timerRun.total > 0 ? Math.round(((timerRun.total - timerRun.remaining) / timerRun.total) * 100) : 0;
+        wrap.innerHTML = renderRing(pct, 156, 9, `
+          <div class="timer-display">
+            <span class="timer-clock tabular" id="timer-clock">${formatClock(timerRun.remaining)}</span>
+            <span class="timer-label" id="timer-state">${timerRun.running ? 'Running' : (timerRun.remaining === 0 ? 'Done' : 'Ready')}</span>
+          </div>
+        `);
+      }
+
+      function setTimerDuration(sec, autoStart = false) {
+        stopTimer();
+        const clamped = clamp(Number(sec) || 45, 5, 3600);
+        timerRun.total = clamped;
+        timerRun.remaining = clamped;
+        state.timer.duration = clamped;
+        saveState();
+        if (activeTab !== 'fitness') activeTab = 'fitness';
+        render();
+        if (autoStart) toggleTimer();
+      }
+
+      function startCountdownTick() {
+        if (countdownInterval) clearInterval(countdownInterval);
+        countdownInterval = setInterval(() => {
+          if (activeTab !== 'home') return;
+          const d = document.getElementById('cd-days');
+          if (!d) return;
+          const cd = getCountdownParts();
+          d.textContent = cd.days;
+          document.getElementById('cd-hours').textContent = String(cd.hours).padStart(2, '0');
+          document.getElementById('cd-mins').textContent = String(cd.mins).padStart(2, '0');
+          document.getElementById('cd-secs').textContent = String(cd.secs).padStart(2, '0');
+        }, 1000);
+      }
+
+      /* =====================================================================
+         11. EXPORT / IMPORT
+      ===================================================================== */
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 500);
+      }
+
+      function exportJSON() {
+        downloadFile(`catalyst-backup-${toDateKey()}.json`, JSON.stringify(state, null, 2), 'application/json');
+        toast('Backup JSON downloaded');
+      }
+
+      function exportStandaloneHTML() {
+        const clone = document.documentElement.cloneNode(true);
+        const wiz = clone.querySelector('#wizard-root');
+        const mod = clone.querySelector('#modal-root');
+        const tst = clone.querySelector('#toast-host');
+        if (wiz) wiz.innerHTML = '';
+        if (mod) mod.innerHTML = '';
+        if (tst) tst.innerHTML = '';
+        downloadFile('catalyst.html', '<!doctype html>\n' + clone.outerHTML, 'text/html');
+        toast('Saved catalyst.html');
+      }
+
+      /* =====================================================================
+         12. EVENT DELEGATION
+      ===================================================================== */
+      document.addEventListener('click', (e) => {
+        const target = e.target;
+        if (!(target instanceof Element)) return;
+
+        // Close modal on backdrop or X
+        if (target.id === 'modal-backdrop' || target.closest('[data-close-modal]')) {
+          closeModal();
+          return;
+        }
+
+        // Navigation
+        const navBtn = target.closest('[data-nav]');
+        if (navBtn) {
+          activeTab = navBtn.getAttribute('data-nav');
+          render();
+          window.scrollTo({ top: 0, behavior: 'auto' });
+          return;
+        }
+
+        // Header buttons
+        if (target.closest('#open-settings-btn')) { openSettingsModal(); return; }
+        if (target.closest('#header-install-btn')) { triggerInstall(); return; }
+
+        // Toggle today's Training / Rest override
+        if (target.closest('#toggle-today-mode-btn')) {
+          const todayKey = toDateKey();
+          const log = ensureDayLog(todayKey);
+          const currentlyTraining = isEffectiveTrainingDay(todayKey);
+          if (currentlyTraining) {
+            log.dayModeOverride = 'rest';
+            if (log.status === 'completed') log.status = null;
+          } else {
+            log.dayModeOverride = 'training';
+            if (log.status === 'rest') log.status = null;
+          }
+          saveState();
+          render();
+          toast(currentlyTraining ? 'Switched today to Rest Day' : 'Switched today to Training Day');
+          return;
+        }
+
+        // Task checkbox toggle
+        const taskToggle = target.closest('[data-toggle-task]');
+        if (taskToggle) {
+          toggleTask(taskToggle.getAttribute('data-toggle-task'));
+          return;
+        }
+
+        // Exercises CRUD & metrics
+        if (target.closest('#add-exercise-btn')) { openExerciseModal(); return; }
+        const editEx = target.closest('[data-edit-exercise]');
+        if (editEx) {
+          const found = state.exercises.find((x) => x.id === editEx.getAttribute('data-edit-exercise'));
+          if (found) openExerciseModal(found);
+          return;
+        }
+        const delEx = target.closest('[data-del-exercise]');
+        if (delEx) {
+          const id = delEx.getAttribute('data-del-exercise');
+          const found = state.exercises.find((x) => x.id === id);
+          if (found) {
+            openConfirm('Delete Exercise', `Remove "${found.name}" from your workout list?`, 'Delete', () => {
+              state.exercises = state.exercises.filter((x) => x.id !== id);
+              saveState(); render(); toast('Exercise deleted');
+            }, true);
+          }
+          return;
+        }
+        const exStep = target.closest('[data-ex-step]');
+        if (exStep) {
+          const ex = state.exercises.find((x) => x.id === exStep.getAttribute('data-ex-step'));
+          if (!ex) return;
+          const field = exStep.getAttribute('data-field');
+          const delta = Number(exStep.getAttribute('data-delta'));
+          ex[field] = Math.max(0, Number(((Number(ex[field]) || 0) + delta).toFixed(1)));
+          saveState(); render();
+          return;
+        }
+        const loadTimerBtn = target.closest('[data-load-timer]');
+        if (loadTimerBtn) {
+          setTimerDuration(Number(loadTimerBtn.getAttribute('data-load-timer')), true);
+          toast('Timer started');
+          return;
+        }
+
+        // Habits CRUD
+        if (target.closest('#add-habit-btn')) { openHabitModal(); return; }
+        const editHb = target.closest('[data-edit-habit]');
+        if (editHb) {
+          const found = state.habits.find((h) => h.id === editHb.getAttribute('data-edit-habit'));
+          if (found) openHabitModal(found);
+          return;
+        }
+        const delHb = target.closest('[data-del-habit]');
+        if (delHb) {
+          const id = delHb.getAttribute('data-del-habit');
+          const found = state.habits.find((h) => h.id === id);
+          if (found) {
+            openConfirm('Delete Habit', `Remove "${found.name}" from your daily habits?`, 'Delete', () => {
+              state.habits = state.habits.filter((h) => h.id !== id);
+              saveState(); render(); toast('Habit deleted');
+            }, true);
+          }
+          return;
+        }
+
+        // Goals CRUD
+        if (target.closest('#add-goal-btn')) { openGoalModal(); return; }
+        const goalStep = target.closest('[data-goal-step]');
+        if (goalStep) {
+          const g = state.goals.find((x) => x.id === goalStep.getAttribute('data-goal-step'));
+          if (!g) return;
+          g.current = Math.max(0, Number(((Number(g.current) || 0) + Number(goalStep.getAttribute('data-delta'))).toFixed(1)));
+          saveState(); render();
+          return;
+        }
+        const goalLog = target.closest('[data-goal-log]');
+        if (goalLog) {
+          const g = state.goals.find((x) => x.id === goalLog.getAttribute('data-goal-log'));
+          if (g) openLogGoalModal(g);
+          return;
+        }
+        const editGoal = target.closest('[data-edit-goal]');
+        if (editGoal) {
+          const g = state.goals.find((x) => x.id === editGoal.getAttribute('data-edit-goal'));
+          if (g) openGoalModal(g);
+          return;
+        }
+        const delGoal = target.closest('[data-del-goal]');
+        if (delGoal) {
+          const id = delGoal.getAttribute('data-del-goal');
+          const g = state.goals.find((x) => x.id === id);
+          if (g) {
+            openConfirm('Delete Goal', `Remove "${g.name}" tracker?`, 'Delete', () => {
+              state.goals = state.goals.filter((x) => x.id !== id);
+              saveState(); render(); toast('Goal removed');
+            }, true);
+          }
+          return;
+        }
+
+        // Timer controls
+        const preset = target.closest('[data-timer-preset]');
+        if (preset) { setTimerDuration(Number(preset.getAttribute('data-timer-preset')), false); return; }
+        const adj = target.closest('[data-timer-adjust]');
+        if (adj) { setTimerDuration(timerRun.total + Number(adj.getAttribute('data-timer-adjust')), false); return; }
+        if (target.closest('#timer-start-btn')) { toggleTimer(); return; }
+        if (target.closest('#timer-reset-btn')) {
+          stopTimer();
+          timerRun.remaining = timerRun.total;
+          render();
+          return;
+        }
+        if (target.closest('#timer-sound-btn')) {
+          state.timer.sound = !state.timer.sound;
+          saveState(); render();
+          return;
+        }
+
+        // Study actions
+        if (target.closest('#load-physics-btn') || target.closest('#load-physics-empty-btn')) {
+          const p = buildPhysicsSubject();
+          state.subjects.unshift(p);
+          state.activeSubjectId = p.id;
+          saveState(); render();
+          toast('Loaded Class 12 Physics (14 chapters)');
+          return;
+        }
+        if (target.closest('#add-subject-btn')) { openSubjectModal(); return; }
+        const selSub = target.closest('[data-select-subject]');
+        if (selSub) {
+          state.activeSubjectId = selSub.getAttribute('data-select-subject');
+          saveState(); render();
+          return;
+        }
+        if (target.closest('#edit-subject-btn')) {
+          const sub = state.subjects.find((s) => s.id === state.activeSubjectId);
+          if (sub) openSubjectModal(sub);
+          return;
+        }
+        if (target.closest('#del-subject-btn')) {
+          const sub = state.subjects.find((s) => s.id === state.activeSubjectId);
+          if (sub) {
+            openConfirm('Delete Subject', `Delete "${sub.name}" and all its chapters?`, 'Delete', () => {
+              state.subjects = state.subjects.filter((s) => s.id !== sub.id);
+              state.activeSubjectId = state.subjects[0] ? state.subjects[0].id : null;
+              saveState(); render(); toast('Subject deleted');
+            }, true);
+          }
+          return;
+        }
+        if (target.closest('#add-chapter-btn')) {
+          const sub = state.subjects.find((s) => s.id === state.activeSubjectId);
+          if (sub) openChapterModal(sub);
+          return;
+        }
+        if (target.closest('#edit-labels-btn')) {
+          const sub = state.subjects.find((s) => s.id === state.activeSubjectId);
+          if (sub) openLabelsModal(sub);
+          return;
+        }
+        const delCh = target.closest('[data-del-chapter]');
+        if (delCh) {
+          const sub = state.subjects.find((s) => s.id === state.activeSubjectId);
+          if (sub) {
+            sub.chapters = sub.chapters.filter((c) => c.id !== delCh.getAttribute('data-del-chapter'));
+            saveState(); render();
+          }
+          return;
+        }
+        const toggleCh = target.closest('[data-toggle-ch]');
+        if (toggleCh) {
+          const sub = state.subjects.find((s) => s.id === state.activeSubjectId);
+          const ch = sub && sub.chapters.find((c) => c.id === toggleCh.getAttribute('data-toggle-ch'));
+          if (ch) {
+            const li = Number(toggleCh.getAttribute('data-idx'));
+            ch.checks[li] = !ch.checks[li];
+            const log = ensureDayLog(toDateKey());
+            log.studyTicks = Math.max(0, (log.studyTicks || 0) + (ch.checks[li] ? 1 : -1));
+            saveState(); render();
+          }
+          return;
+        }
+
+        // Progress heatmap & PRs
+        const hmDay = target.closest('[data-hm-day]');
+        if (hmDay) {
+          selectedHeatmapDay = hmDay.getAttribute('data-hm-day');
+          render();
+          return;
+        }
+        const setDaySt = target.closest('[data-set-day-status]');
+        if (setDaySt) {
+          const key = setDaySt.getAttribute('data-day');
+          const status = setDaySt.getAttribute('data-set-day-status') || null;
+          const log = ensureDayLog(key);
+          log.status = status;
+          saveState(); render();
+          return;
+        }
+        if (target.closest('#add-pr-btn')) { openPrModal(); return; }
+        const delPr = target.closest('[data-del-pr]');
+        if (delPr) {
+          state.prs = state.prs.filter((p) => p.id !== delPr.getAttribute('data-del-pr'));
+          saveState(); render(); toast('Record deleted');
+          return;
+        }
+
+        // Backup & Reset
+        if (target.closest('#export-json-btn')) { exportJSON(); return; }
+        if (target.closest('#export-html-btn')) { exportStandaloneHTML(); return; }
+        if (target.closest('#import-json-btn')) {
+          document.getElementById('import-file-input').click();
+          return;
+        }
+        if (target.closest('#reset-app-btn')) {
+          openConfirm('Reset Catalyst', 'This permanently clears all local habits, workouts, syllabus progress, and records. Export a JSON backup first if you want to keep your data.', 'Reset Everything', () => {
+            stopTimer();
+            localStorage.removeItem(STORAGE_KEY);
+            state = createDefaultState();
+            state.activeSubjectId = state.subjects[0] ? state.subjects[0].id : null;
+            activeTab = 'home';
+            render();
+            openWizard();
+            toast('App reset');
+          }, true);
+          return;
+        }
+      });
+
+      // Inline numeric inputs (Exercise kg/sec + Study Calculator)
+      document.addEventListener('change', (e) => {
+        const el = e.target;
+        if (!(el instanceof HTMLInputElement)) return;
+
+        if (el.hasAttribute('data-ex-input')) {
+          const ex = state.exercises.find((x) => x.id === el.getAttribute('data-ex-input'));
+          if (!ex) return;
+          const field = el.getAttribute('data-field');
+          ex[field] = Math.max(0, Number(el.value) || 0);
+          saveState();
+          return;
+        }
+
+        if (el.id === 'import-file-input' && el.files && el.files[0]) {
+          const file = el.files[0];
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result));
+              state = normalizeState(parsed);
+              state.onboarded = true;
+              saveState();
+              render();
+              toast('Backup imported successfully');
+            } catch {
+              toast('Invalid JSON backup file');
+            }
+            el.value = '';
+          };
+          reader.readAsText(file);
+        }
+      });
+
+      document.addEventListener('input', (e) => {
+        const el = e.target;
+        if (!(el instanceof HTMLInputElement)) return;
+        if (['calc-internal', 'calc-theory', 'calc-int-max', 'calc-th-max'].includes(el.id)) {
+          const iScore = Number(document.getElementById('calc-internal')?.value) || 0;
+          const tScore = Number(document.getElementById('calc-theory')?.value) || 0;
+          const iMax = Math.max(0, Number(document.getElementById('calc-int-max')?.value) || 0);
+          const tMax = Math.max(0, Number(document.getElementById('calc-th-max')?.value) || 0);
+          state.exam.internalScore = iScore;
+          state.exam.theoryScore = tScore;
+          state.exam.internalMax = iMax;
+          state.exam.theoryMax = tMax;
+          state.exam.maxScore = iMax + tMax || 100;
+          saveState();
+
+          const projected = iScore + tScore;
+          const totalMax = iMax + tMax;
+          const target = Number(state.exam.targetScore || 0);
+          const gap = target - iScore;
+          const totEl = document.getElementById('calc-total');
+          const stEl = document.getElementById('calc-status');
+          const ndEl = document.getElementById('calc-needed');
+          if (totEl) totEl.innerHTML = `${projected} <span class="muted">/ ${totalMax}</span>`;
+          if (stEl) {
+            stEl.textContent = projected >= target ? 'Meets target score' : `${target - projected} marks below target`;
+            stEl.style.color = projected >= target ? 'var(--accent)' : 'var(--text-2)';
+          }
+          if (ndEl) ndEl.textContent = `Need ${Math.max(0, gap)}/${tMax} in theory`;
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeModal();
+      });
+
+      /* =====================================================================
+         13. BOOT
+      ===================================================================== */
+      registerPWA();
+      render();
+      startCountdownTick();
+      if (!state.onboarded) {
+        openWizard();
+      }
+    })();
+  </script>
+</body>
+</html>

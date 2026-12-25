@@ -1,0 +1,6 @@
+{
+  "name": "Catalyst",
+  "description": "Super lightweight, offline-first mobile-first PWA for daily habits, workouts, and exam preparation using localStorage.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
