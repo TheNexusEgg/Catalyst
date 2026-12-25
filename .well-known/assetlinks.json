@@ -3,6 +3,6 @@
       "target": {
         "namespace": "android_app",
         "package_name": "io.github.thenexusegg.twa",
-        "sha256_cert_fingerprints": ["2F:BB:96:18:2F:4D:FD:77:F6:03:FF:C2:2E:C0:BC:FB:91:3C:78:CD:36:D8:3C:81:2B:66:05:46:44:25:11:A4"]
+        "sha256_cert_fingerprints": ["2E:FF:7B:69:F6:1C:DB:F0:91:D4:20:8B:DC:88:E9:5D:B2:FF:9D:15:3F:F8:A7:CA:E4:B3:53:F3:76:BF:3F:C0"]
       }
     }]
