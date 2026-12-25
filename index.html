@@ -6,7 +6,6 @@
   <title>Catalyst</title>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0d1117">
-
   <meta name="description" content="Super lightweight, offline-first mobile-first tracker for daily habits, workouts, and exam preparation." />
   <meta property="og:title" content="Catalyst" />
   <meta property="og:description" content="Super lightweight, offline-first mobile-first tracker for daily habits, workouts, and exam preparation." />
@@ -506,11 +505,77 @@
     }
 
     .ring-letter {
-      font-size: 26px;
+      font-size: 24px;
       font-weight: 700;
       line-height: 1;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.03em;
       color: var(--text);
+    }
+
+    .ring-letter.med {
+      font-size: 18px;
+    }
+
+    .ring-letter.long {
+      font-size: 12px;
+      letter-spacing: 0.01em;
+    }
+
+    .penalty-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .penalty-row:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .penalty-tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #f3a1ab;
+    }
+
+    .penalty-amount {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--danger);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .phase-banner {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .warn-text {
+      color: #f3a1ab;
+    }
+
+    .gate-note {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-2);
     }
 
     .ring-sub {
@@ -1459,13 +1524,35 @@
       const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
       const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0]; // Mon..Sun
 
+      const BOARDS_START_DATE = '2027-02-17';
+      const BOARDS_END_DATE = '2027-03-31';
+
+      // 23-tier non-linear ladder: E- (0 XP) through SPECIAL (40,000 XP)
+      // Upper tiers additionally require verified PR milestones (e.g. Loaded Carry PR >= 30 kg)
       const RANKS = [
-        { code: 'E', name: 'E-Rank', min: 0 },
-        { code: 'D', name: 'D-Rank', min: 100 },
-        { code: 'C', name: 'C-Rank', min: 250 },
-        { code: 'B', name: 'B-Rank', min: 500 },
-        { code: 'A', name: 'A-Rank', min: 900 },
-        { code: 'S', name: 'S-Rank', min: 1500 }
+        { code: 'E-',      name: 'E- Rank',      min: 0 },
+        { code: 'E',       name: 'E Rank',       min: 160 },
+        { code: 'E+',      name: 'E+ Rank',      min: 360 },
+        { code: 'D-',      name: 'D- Rank',      min: 620 },
+        { code: 'D',       name: 'D Rank',       min: 950 },
+        { code: 'D+',      name: 'D+ Rank',      min: 1360 },
+        { code: 'C-',      name: 'C- Rank',      min: 1860 },
+        { code: 'C',       name: 'C Rank',       min: 2460 },
+        { code: 'C+',      name: 'C+ Rank',      min: 3180 },
+        { code: 'B-',      name: 'B- Rank',      min: 4040 },
+        { code: 'B',       name: 'B Rank',       min: 5060 },
+        { code: 'B+',      name: 'B+ Rank',      min: 6260 },
+        { code: 'A-',      name: 'A- Rank',      min: 7660 },
+        { code: 'A',       name: 'A Rank',       min: 9280,  prGateKg: 22, prGateDesc: 'Loaded Carry PR ≥ 22 kg' },
+        { code: 'A+',      name: 'A+ Rank',      min: 11150 },
+        { code: 'S-',      name: 'S- Rank',      min: 13300 },
+        { code: 'S',       name: 'S Rank',       min: 15750, prGateKg: 26, prGateDesc: 'Loaded Carry PR ≥ 26 kg' },
+        { code: 'S+',      name: 'S+ Rank',      min: 18550 },
+        { code: 'SS-',     name: 'SS- Rank',     min: 21750 },
+        { code: 'SS',      name: 'SS Rank',      min: 25400, prGateKg: 30, prGateDesc: 'Loaded Carry PR ≥ 30 kg' },
+        { code: 'SS+',     name: 'SS+ Rank',     min: 29550 },
+        { code: 'SSS',     name: 'SSS Rank',     min: 34250 },
+        { code: 'SPECIAL', name: 'SPECIAL Rank', min: 40000, prGateKg: 30, prMinLogs: 5, prGateDesc: 'Loaded Carry PR ≥ 30 kg & 5+ PR logs' }
       ];
 
       const CBSE_PHYSICS_CHAPTERS = [
@@ -1578,9 +1665,17 @@
       }
 
       function createDefaultState() {
+        const todayKey = toDateKey();
         return {
-          version: 1,
+          version: 2,
           onboarded: false,
+          createdDate: todayKey,
+          lastSeenTimestamp: Date.now(),
+          lastExerciseCompletedAt: null,
+          lastPenaltyCheckDate: todayKey,
+          xpPenaltyTotal: 0,
+          penalties: [],
+          studyModeOverride: 'auto', // 'auto' | 'post'
           profile: {
             name: 'Champion',
             greetingPrefix: 'Welcome back',
@@ -1591,8 +1686,9 @@
             }
           },
           exam: {
-            name: 'Final Board Exams',
-            date: '2027-02-17',
+            name: 'CBSE Board Exams',
+            date: BOARDS_START_DATE,
+            endDate: BOARDS_END_DATE,
             targetScore: 95,
             maxScore: 100,
             internalScore: 28,
@@ -1602,10 +1698,10 @@
           },
           trainingDays: [1, 2, 4, 5, 6], // Mon, Tue, Thu, Fri, Sat
           exercises: [
-            { id: 'ex_pushups', name: 'Push-ups', detail: '3 sets × 12 reps', trackKg: false, kg: 0, trackSec: false, sec: 0, timerSec: 45 },
-            { id: 'ex_rows', name: 'Towel / Table Rows', detail: '3 sets × 10 reps', trackKg: false, kg: 0, trackSec: false, sec: 0, timerSec: 45 },
-            { id: 'ex_carries', name: 'Loaded Carries', detail: '3 sets · heavy hold', trackKg: true, kg: 16, trackSec: true, sec: 30, timerSec: 30 },
-            { id: 'ex_planks', name: 'Planks', detail: '3 sets · core stability', trackKg: false, kg: 0, trackSec: true, sec: 45, timerSec: 45 }
+            { id: 'ex_pushups', name: 'Push-ups', detail: '3 sets × 12 reps', trackKg: false, kg: 0, trackSec: false, sec: 0, timerSec: 45, createdDate: todayKey, lastCompletedDate: null, lastPenaltyWeekDate: null },
+            { id: 'ex_rows', name: 'Towel / Table Rows', detail: '3 sets × 10 reps', trackKg: false, kg: 0, trackSec: false, sec: 0, timerSec: 45, createdDate: todayKey, lastCompletedDate: null, lastPenaltyWeekDate: null },
+            { id: 'ex_carries', name: 'Loaded Carries', detail: '3 sets · heavy hold', trackKg: true, kg: 16, trackSec: true, sec: 30, timerSec: 30, createdDate: todayKey, lastCompletedDate: null, lastPenaltyWeekDate: null },
+            { id: 'ex_planks', name: 'Planks', detail: '3 sets · core stability', trackKg: false, kg: 0, trackSec: true, sec: 45, timerSec: 45, createdDate: todayKey, lastCompletedDate: null, lastPenaltyWeekDate: null }
           ],
           habits: [
             { id: 'hb_water', name: 'Hydration', detail: 'Drink 2.5L water' },
@@ -1621,7 +1717,7 @@
           chapterLabels: ['Concepts', 'Formulas', 'Practice'],
           logs: {},
           prs: [
-            { id: 'pr_init', title: 'Loaded Carry Baseline', value: 16, unit: 'kg', date: toDateKey(), note: 'Starting benchmark' }
+            { id: 'pr_init', title: 'Loaded Carry Baseline', value: 16, unit: 'kg', date: todayKey, note: 'Starting benchmark' }
           ],
           timer: {
             duration: 45,
@@ -1642,25 +1738,55 @@
         if (!ACCENTS[profile.accent]) profile.accent = 'blue';
 
         const exam = Object.assign({}, def.exam, raw.exam || {});
+        if (!exam.endDate) exam.endDate = BOARDS_END_DATE;
+
         const trainingDays = Array.isArray(raw.trainingDays)
           ? raw.trainingDays.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6)
           : def.trainingDays;
 
-        const exercises = Array.isArray(raw.exercises) ? raw.exercises : def.exercises;
+        const todayKey = toDateKey();
+        const exercises = (Array.isArray(raw.exercises) ? raw.exercises : def.exercises).map((ex) => ({
+          id: ex.id || uid('ex'),
+          name: String(ex.name || 'Exercise'),
+          detail: String(ex.detail || ''),
+          trackKg: Boolean(ex.trackKg),
+          kg: Number(ex.kg) || 0,
+          trackSec: Boolean(ex.trackSec),
+          sec: Number(ex.sec) || 0,
+          timerSec: Number(ex.timerSec) || 45,
+          createdDate: ex.createdDate || raw.createdDate || todayKey,
+          lastCompletedDate: ex.lastCompletedDate || null,
+          lastPenaltyWeekDate: ex.lastPenaltyWeekDate || null
+        }));
         const habits = Array.isArray(raw.habits) ? raw.habits : def.habits;
         const goals = Array.isArray(raw.goals) ? raw.goals : def.goals;
-        const subjects = Array.isArray(raw.subjects) ? raw.subjects : def.subjects;
+        const subjects = (Array.isArray(raw.subjects) ? raw.subjects : def.subjects).map((sub) => ({
+          id: sub.id || uid('sub'),
+          name: String(sub.name || 'Subject'),
+          labels: Array.isArray(sub.labels) && sub.labels.length === 3 ? sub.labels : def.chapterLabels.slice(),
+          chapters: Array.isArray(sub.chapters) ? sub.chapters : [],
+          archived: Boolean(sub.archived),
+          category: sub.category || (String(sub.name || '').toLowerCase().includes('physics') ? 'boards' : 'custom')
+        }));
         const chapterLabels = Array.isArray(raw.chapterLabels) && raw.chapterLabels.length === 3
           ? raw.chapterLabels.map((l, i) => String(l || def.chapterLabels[i]).trim() || def.chapterLabels[i])
           : def.chapterLabels;
 
         const logs = raw.logs && typeof raw.logs === 'object' ? raw.logs : {};
         const prs = Array.isArray(raw.prs) ? raw.prs : [];
+        const penalties = Array.isArray(raw.penalties) ? raw.penalties : [];
         const timer = Object.assign({}, def.timer, raw.timer || {});
 
         return {
-          version: 1,
+          version: 2,
           onboarded: Boolean(raw.onboarded),
+          createdDate: raw.createdDate || todayKey,
+          lastSeenTimestamp: Number(raw.lastSeenTimestamp) || Date.now(),
+          lastExerciseCompletedAt: raw.lastExerciseCompletedAt ? Number(raw.lastExerciseCompletedAt) : null,
+          lastPenaltyCheckDate: raw.lastPenaltyCheckDate || todayKey,
+          xpPenaltyTotal: Math.max(0, Number(raw.xpPenaltyTotal) || 0),
+          penalties,
+          studyModeOverride: raw.studyModeOverride === 'post' ? 'post' : 'auto',
           profile,
           exam,
           trainingDays,
@@ -1885,14 +2011,85 @@
         return items;
       }
 
+      function daysBetweenKeys(fromKey, toKey) {
+        const a = parseDateKey(fromKey);
+        const b = parseDateKey(toKey);
+        return Math.round((b.getTime() - a.getTime()) / 86400000);
+      }
+
+      function getBestCarryKg() {
+        let best = 0;
+        state.goals.forEach((g) => {
+          if (String(g.name || '').toLowerCase().includes('carry') && String(g.unit || '').toLowerCase().includes('kg')) {
+            best = Math.max(best, Number(g.current) || 0);
+          }
+        });
+        state.exercises.forEach((ex) => {
+          if (ex.trackKg && String(ex.name || '').toLowerCase().includes('carry')) {
+            best = Math.max(best, Number(ex.kg) || 0);
+          }
+        });
+        state.prs.forEach((pr) => {
+          const t = String(pr.title || '').toLowerCase();
+          const u = String(pr.unit || '').toLowerCase();
+          if (t.includes('carry') && (u.includes('kg') || !u)) {
+            const val = parseFloat(pr.value);
+            if (!Number.isNaN(val)) best = Math.max(best, val);
+          }
+        });
+        return best;
+      }
+
+      function meetsRankGate(tier) {
+        if (!tier) return true;
+        if (tier.prGateKg && getBestCarryKg() < tier.prGateKg) return false;
+        if (tier.prMinLogs && state.prs.length < tier.prMinLogs) return false;
+        return true;
+      }
+
+      function getBoardPhase() {
+        if (state.studyModeOverride === 'post') return 'post';
+        const todayKey = toDateKey();
+        const start = state.exam.date || BOARDS_START_DATE;
+        const end = state.exam.endDate || BOARDS_END_DATE;
+        if (todayKey > end) return 'post';
+        if (todayKey >= start && todayKey <= end) return 'active';
+        return 'pre';
+      }
+
+      function findLatestCompletedDateForExercise(exId) {
+        const taskId = `ex:${exId}`;
+        let latest = null;
+        Object.entries(state.logs).forEach(([k, entry]) => {
+          if (entry && Array.isArray(entry.completed) && entry.completed.includes(taskId)) {
+            if (!latest || k > latest) latest = k;
+          }
+        });
+        return latest;
+      }
+
       function toggleTask(taskId, dateKey = toDateKey()) {
         const log = ensureDayLog(dateKey);
         const idx = log.completed.indexOf(taskId);
+        const isExercise = taskId.startsWith('ex:');
+        const exId = isExercise ? taskId.slice(3) : null;
+        const ex = exId ? state.exercises.find((x) => x.id === exId) : null;
+
         if (idx >= 0) {
           log.completed.splice(idx, 1);
+          if (ex) {
+            ex.lastCompletedDate = findLatestCompletedDateForExercise(ex.id);
+          }
         } else {
           log.completed.push(taskId);
           if (log.status === 'missed') log.status = null;
+          if (ex) {
+            if (!ex.lastCompletedDate || dateKey >= ex.lastCompletedDate) {
+              ex.lastCompletedDate = dateKey;
+            }
+            ex.lastPenaltyWeekDate = null; // Reset 7-day decay timer on completion
+            state.lastExerciseCompletedAt = Math.max(Date.now(), Number(state.lastExerciseCompletedAt) || 0);
+          }
         }
         saveState();
         render();
@@ -1937,7 +2134,7 @@
         return { code: 'missed', label: 'Missed', count: 0, total };
       }
 
-      function computeTotalXP() {
+      function computeRawXP() {
         let xp = 0;
         Object.values(state.logs).forEach((entry) => {
           if (!entry) return;
@@ -1953,25 +2150,135 @@
         return xp;
       }
 
+      function computeTotalXP() {
+        return Math.max(0, computeRawXP() - (Number(state.xpPenaltyTotal) || 0));
+      }
+
       function getRankInfo(xp) {
         let idx = 0;
+        let blockedBy = null;
         for (let i = 0; i < RANKS.length; i++) {
-          if (xp >= RANKS[i].min) idx = i;
+          if (xp >= RANKS[i].min) {
+            if (meetsRankGate(RANKS[i])) {
+              idx = i;
+            } else {
+              blockedBy = RANKS[i];
+              break;
+            }
+          } else {
+            break;
+          }
         }
         const current = RANKS[idx];
         const next = RANKS[idx + 1] || null;
         if (!next) {
-          return { current, next: null, progress: 100, xpInto: xp - current.min, xpNeeded: 0 };
+          return { current, next: null, progress: 100, xpInto: xp - current.min, xpNeeded: 0, blockedBy: null, span: 1000 };
         }
-        const span = next.min - current.min;
-        const into = xp - current.min;
+        const span = Math.max(1, next.min - current.min);
+        const into = clamp(xp - current.min, 0, span);
         return {
           current,
           next,
+          span,
           progress: clamp(Math.round((into / span) * 100), 0, 100),
-          xpInto: into,
-          xpNeeded: next.min - xp
+          xpInto: Math.max(0, xp - current.min),
+          xpNeeded: Math.max(0, next.min - xp),
+          blockedBy
         };
+      }
+
+      // Deterministic penalty engine using monotonic stored timestamps (no clock cheating)
+      function runPenaltyCheck() {
+        if (!state.onboarded || !state.profile.modes.fitness) return 0;
+
+        const nowMs = Date.now();
+        const lastSeen = Number(state.lastSeenTimestamp) || 0;
+        if (lastSeen > 0 && nowMs < lastSeen - 300000) {
+          // Device clock moved backwards > 5 mins: refuse to forgive or reset timers
+          return 0;
+        }
+        state.lastSeenTimestamp = Math.max(lastSeen, nowMs);
+
+        const todayKey = toDateKey(new Date(nowMs));
+        let appliedCount = 0;
+
+        // 1. Overdue / Missed scheduled Training Day penalties (never penalizes Rest Days)
+        if (state.exercises.length > 0) {
+          const startKey = state.lastPenaltyCheckDate || state.createdDate || todayKey;
+          const totalGap = daysBetweenKeys(startKey, todayKey);
+          const scanDays = Math.min(Math.max(totalGap, 0), 30);
+
+          for (let offset = scanDays; offset >= 1; offset--) {
+            const key = toDateKey(addDays(parseDateKey(todayKey), -offset));
+            if (key < (state.createdDate || todayKey)) continue;
+            if (state.penalties.some((p) => p.type === 'MISSED_DAY' && p.date === key)) continue;
+
+            const log = getDayLog(key);
+            // Respect designated Rest Days and manually completed days
+            if (log.status === 'rest' || log.dayModeOverride === 'rest' || log.status === 'completed') continue;
+            const wasTraining = log.dayModeOverride === 'training' || isScheduledTrainingDay(key);
+            if (!wasTraining) continue;
+
+            const missing = state.exercises.filter((ex) => !log.completed.includes(`ex:${ex.id}`)).length;
+            if (missing > 0) {
+              const rawPenalty = Math.min(40, missing * 8);
+              const available = computeTotalXP();
+              const deducted = Math.min(available, rawPenalty);
+              state.xpPenaltyTotal = (Number(state.xpPenaltyTotal) || 0) + deducted;
+              state.penalties.unshift({
+                id: uid('pen'),
+                date: key,
+                type: 'MISSED_DAY',
+                label: 'PENALTY APPLIED',
+                reason: `Incomplete training day (${missing} missed exercise${missing === 1 ? '' : 's'})`,
+                amount: deducted,
+                exerciseId: null,
+                createdAt: nowMs
+              });
+              appliedCount++;
+            }
+          }
+        }
+
+        // 2. 7+ day per-exercise inactivity decay penalty (-15% of current tier span, clamped >= 0 XP / E-)
+        const rankSnap = getRankInfo(computeTotalXP());
+        const decayBase = Math.max(25, Math.round((rankSnap.span || 200) * 0.15));
+
+        state.exercises.forEach((ex) => {
+          const baseline = ex.lastCompletedDate || ex.createdDate || state.createdDate || todayKey;
+          const inactiveDays = daysBetweenKeys(baseline, todayKey);
+          if (inactiveDays < 7) return;
+
+          if (ex.lastPenaltyWeekDate && daysBetweenKeys(ex.lastPenaltyWeekDate, todayKey) < 7) {
+            return;
+          }
+
+          const available = computeTotalXP();
+          const deducted = Math.min(available, decayBase);
+          state.xpPenaltyTotal = (Number(state.xpPenaltyTotal) || 0) + deducted;
+          ex.lastPenaltyWeekDate = todayKey;
+
+          state.penalties.unshift({
+            id: uid('pen'),
+            date: todayKey,
+            type: 'DECAY_7D',
+            label: 'PENALTY APPLIED',
+            reason: `${ex.name} inactive for ${inactiveDays} days (7+ day decay)`,
+            amount: deducted,
+            exerciseId: ex.id,
+            createdAt: nowMs
+          });
+          appliedCount++;
+        });
+
+        // Keep penalty log bounded & lightweight for older Android devices
+        if (state.penalties.length > 60) {
+          state.penalties = state.penalties.slice(0, 60);
+        }
+
+        state.lastPenaltyCheckDate = todayKey;
+        saveState();
+        return appliedCount;
       }
 
       function computeStreaks() {
@@ -2050,7 +2357,10 @@
       }
 
       function getCountdownParts() {
-        const targetStr = state.exam.date || '2027-02-17';
+        const phase = getBoardPhase();
+        const targetStr = phase === 'active'
+          ? (state.exam.endDate || BOARDS_END_DATE)
+          : (state.exam.date || BOARDS_START_DATE);
         const target = new Date(`${targetStr}T09:00:00`);
         const now = new Date();
         let diff = target.getTime() - now.getTime();
@@ -2060,7 +2370,7 @@
         const hours = Math.floor((diff % 86400000) / 3600000);
         const mins = Math.floor((diff % 3600000) / 60000);
         const secs = Math.floor((diff % 60000) / 1000);
-        return { days, hours, mins, secs, past };
+        return { days, hours, mins, secs, past, phase };
       }
 
       /* =====================================================================
@@ -2163,7 +2473,7 @@
                     <div class="ring-wrap">
                       ${renderRing(rank.progress, 88, 7, `
                         <div class="ring-center">
-                          <span class="ring-letter">${esc(rank.current.code)}</span>
+                          <span class="ring-letter ${rank.current.code.length >= 5 ? 'long' : (rank.current.code.length >= 3 ? 'med' : '')}">${esc(rank.current.code)}</span>
                           <span class="ring-sub tabular">${rank.progress}%</span>
                         </div>
                       `)}
@@ -2171,13 +2481,23 @@
                     <div class="rank-info">
                       <h2 class="rank-name">${esc(rank.current.name)}</h2>
                       <p class="muted tabular" style="margin:4px 0 0;">
-                        ${rank.next ? `${xp} XP · ${rank.xpNeeded} XP to ${rank.next.name}` : `${xp} XP · Highest rank reached`}
+                        ${rank.next ? `${xp.toLocaleString()} XP · ${rank.xpNeeded.toLocaleString()} XP to ${rank.next.code}` : `${xp.toLocaleString()} XP · Highest rank reached`}
                       </p>
                       <div class="bar-track" style="margin-top:10px;">
                         <div class="bar-fill" style="transform:scaleX(${(rank.progress / 100).toFixed(3)})"></div>
                       </div>
                     </div>
                   </div>
+                  ${rank.blockedBy ? `
+                    <div class="gate-note">
+                      <strong>${esc(rank.blockedBy.code)} milestone lock:</strong> Reach ${esc(rank.blockedBy.prGateDesc)} to advance.
+                    </div>
+                  ` : ''}
+                  ${state.penalties.length > 0 ? `
+                    <div class="small tabular warn-text" style="margin-top:10px;">
+                      Latest penalty: −${state.penalties[0].amount} XP (${esc(state.penalties[0].date)}) · <button style="text-decoration:underline;color:inherit;" data-nav="progress">View log</button>
+                    </div>
+                  ` : ''}
                   <div class="stats-strip">
                     <div class="stat-item">
                       <div class="stat-label">Streak</div>
@@ -2196,19 +2516,28 @@
 
                 <section class="card" aria-label="Goal countdown">
                   <div class="card-header" style="margin-bottom:6px;">
-                    <h2 class="section-title">${esc(state.exam.name)}</h2>
-                    <span class="small tabular">${esc(formatShortDate(state.exam.date))}</span>
+                    <h2 class="section-title">${cd.phase === 'post' ? 'Post-Boards Mode' : esc(state.exam.name)}</h2>
+                    <span class="small tabular">${cd.phase === 'active' ? 'Ends Mar 31, 2027' : cd.phase === 'post' ? 'Completed' : esc(formatShortDate(state.exam.date))}</span>
                   </div>
                   <p class="muted tabular" style="margin:0;">
-                    ${cd.past ? 'Target date reached' : 'Countdown to target date'}
-                    ${state.profile.modes.study ? ` · Goal: ${state.exam.targetScore}/${state.exam.maxScore}` : ''}
+                    ${cd.phase === 'post'
+                      ? 'CBSE Boards window ended — Study tab is now in Custom / Post-Boards Mode.'
+                      : cd.phase === 'active'
+                        ? 'Boards in progress (Feb 17 – Mar 31, 2027)'
+                        : `Window: Feb 17 – Mar 31, 2027${state.profile.modes.study ? ` · Goal: ${state.exam.targetScore}/${state.exam.maxScore}` : ''}`}
                   </p>
-                  <div class="countdown-grid">
-                    <div class="cd-cell"><div class="cd-num tabular" id="cd-days">${cd.days}</div><div class="cd-unit">Days</div></div>
-                    <div class="cd-cell"><div class="cd-num tabular" id="cd-hours">${String(cd.hours).padStart(2, '0')}</div><div class="cd-unit">Hours</div></div>
-                    <div class="cd-cell"><div class="cd-num tabular" id="cd-mins">${String(cd.mins).padStart(2, '0')}</div><div class="cd-unit">Min</div></div>
-                    <div class="cd-cell"><div class="cd-num tabular" id="cd-secs">${String(cd.secs).padStart(2, '0')}</div><div class="cd-unit">Sec</div></div>
-                  </div>
+                  ${cd.phase !== 'post' ? `
+                    <div class="countdown-grid">
+                      <div class="cd-cell"><div class="cd-num tabular" id="cd-days">${cd.days}</div><div class="cd-unit">Days</div></div>
+                      <div class="cd-cell"><div class="cd-num tabular" id="cd-hours">${String(cd.hours).padStart(2, '0')}</div><div class="cd-unit">Hours</div></div>
+                      <div class="cd-cell"><div class="cd-num tabular" id="cd-mins">${String(cd.mins).padStart(2, '0')}</div><div class="cd-unit">Min</div></div>
+                      <div class="cd-cell"><div class="cd-num tabular" id="cd-secs">${String(cd.secs).padStart(2, '0')}</div><div class="cd-unit">Sec</div></div>
+                    </div>
+                  ` : `
+                    <div style="margin-top:12px;">
+                      <button class="btn btn-secondary btn-sm" data-nav="study">Open Post-Boards Goals</button>
+                    </div>
+                  `}
                 </section>
               </div>
 
@@ -2265,6 +2594,12 @@
           ? `<div class="list-group">${state.exercises.map((ex) => {
               const taskId = `ex:${ex.id}`;
               const checked = log.completed.includes(taskId);
+              const lastBase = ex.lastCompletedDate || ex.createdDate || todayKey;
+              const idleDays = daysBetweenKeys(lastBase, todayKey);
+              const lastLabel = ex.lastCompletedDate
+                ? (idleDays === 0 ? 'Done today' : `${idleDays}d since last`)
+                : 'Not logged yet';
+              const decayWarn = idleDays >= 7;
               return `
                 <div class="list-row ${checked ? 'done' : ''}" style="align-items:flex-start;">
                   <button class="check-btn" data-toggle-task="${esc(taskId)}" aria-label="Complete ${esc(ex.name)}" aria-pressed="${checked}">
@@ -2273,6 +2608,9 @@
                   <div class="row-main">
                     <div class="row-title">${esc(ex.name)}</div>
                     ${ex.detail ? `<div class="row-sub">${esc(ex.detail)}</div>` : ''}
+                    <div class="small tabular ${decayWarn ? 'warn-text' : ''}" style="margin-top:2px;">
+                      ${esc(lastLabel)}${decayWarn ? ' · 7+ day decay active' : ''}
+                    </div>
                     ${(ex.trackKg || ex.trackSec) ? `
                       <div class="row-metrics">
                         ${ex.trackKg ? `
@@ -2446,19 +2784,37 @@
           : state.chapterLabels;
 
         const hasPhysics = state.subjects.some((s) => s.name.toLowerCase().includes('physics'));
+        const boardPhase = getBoardPhase();
+        const isPost = boardPhase === 'post';
 
         return `
           <div class="view-stack">
             <div class="page-intro">
               <div>
-                <h1 class="greeting">Study</h1>
-                <p class="meta-line">Target score calculator and chapter syllabus tracker</p>
+                <h1 class="greeting">${isPost ? 'Post-Boards / Custom Mode' : 'Study'}</h1>
+                <p class="meta-line">
+                  ${isPost
+                    ? 'CBSE Physics logs preserved · Track college prep or future subjects freely'
+                    : 'Target score calculator and chapter syllabus tracker'}
+                </p>
               </div>
               <div class="btn-row">
+                ${isPost
+                  ? (state.studyModeOverride === 'post' ? `<button class="btn btn-ghost btn-sm" id="toggle-boards-archive-btn">Auto Date</button>` : '')
+                  : `<button class="btn btn-ghost btn-sm" id="toggle-boards-archive-btn">Custom Mode</button>`}
                 ${!hasPhysics ? `<button class="btn btn-secondary btn-sm" id="load-physics-btn">Load Class 12 Physics</button>` : ''}
                 <button class="btn btn-primary btn-sm" id="add-subject-btn">${ICONS.plus}<span>Subject</span></button>
               </div>
             </div>
+
+            ${isPost ? `
+              <div class="phase-banner">
+                <div>
+                  <strong>Post-Boards Mode active</strong> — All prior Board logs (including Physics) stay safely preserved below.
+                </div>
+                <button class="btn btn-primary btn-sm" id="add-post-subject-btn">${ICONS.plus}<span>College / Custom Goal</span></button>
+              </div>
+            ` : ''}
 
             <div class="grid-2">
               <div class="col-stack">
@@ -2667,6 +3023,25 @@
               </div>
 
               <div class="col-stack">
+                <section class="card" aria-label="Penalty log">
+                  <div class="card-header" style="margin-bottom:8px;">
+                    <h2 class="section-title">Penalty Log</h2>
+                    <span class="small tabular ${state.xpPenaltyTotal > 0 ? 'warn-text' : ''}">−${(Number(state.xpPenaltyTotal) || 0).toLocaleString()} XP total</span>
+                  </div>
+                  ${state.penalties.length > 0
+                    ? state.penalties.slice(0, 12).map((p) => `
+                        <div class="penalty-row">
+                          <div style="min-width:0;">
+                            <div class="penalty-tag">${esc(p.label || 'PENALTY APPLIED')}</div>
+                            <div style="font-size:13px;color:var(--text);margin-top:2px;">${esc(p.reason)}</div>
+                            <div class="small tabular">${esc(formatShortDate(p.date))}</div>
+                          </div>
+                          <div class="penalty-amount tabular">−${p.amount} XP</div>
+                        </div>
+                      `).join('')
+                    : `<p class="muted" style="margin:0;">No penalties applied. Complete scheduled training days and hit each exercise at least once every 7 days. Planned rest days never incur penalties.</p>`}
+                </section>
+
                 <section class="card" aria-label="Personal records log">
                   <div class="card-header">
                     <h2 class="section-title">Records &amp; Milestones</h2>
@@ -2946,7 +3321,10 @@
             kg: Math.max(0, Number(document.getElementById('ex-kg').value) || 0),
             trackSec,
             sec: Math.max(0, Number(document.getElementById('ex-sec').value) || 0),
-            timerSec: Math.max(5, Number(document.getElementById('ex-sec').value) || 45)
+            timerSec: Math.max(5, Number(document.getElementById('ex-sec').value) || 45),
+            createdDate: existing && existing.createdDate ? existing.createdDate : toDateKey(),
+            lastCompletedDate: existing ? (existing.lastCompletedDate || null) : null,
+            lastPenaltyWeekDate: existing ? (existing.lastPenaltyWeekDate || null) : null
           };
           if (existing) {
             const idx = state.exercises.findIndex((x) => x.id === existing.id);
@@ -3112,7 +3490,7 @@
           if (existing) {
             existing.name = name;
           } else {
-            const sub = { id: uid('sub'), name, labels: state.chapterLabels.slice(), chapters: [] };
+            const sub = { id: uid('sub'), name, labels: state.chapterLabels.slice(), chapters: [], archived: false, category: 'custom' };
             state.subjects.push(sub);
             state.activeSubjectId = sub.id;
           }
@@ -3755,7 +4133,13 @@
           toast('Loaded Class 12 Physics (14 chapters)');
           return;
         }
-        if (target.closest('#add-subject-btn')) { openSubjectModal(); return; }
+        if (target.closest('#toggle-boards-archive-btn')) {
+          state.studyModeOverride = state.studyModeOverride === 'post' ? 'auto' : 'post';
+          saveState(); render();
+          toast(state.studyModeOverride === 'post' ? 'Switched to Post-Boards / Custom Mode' : 'Returned to automatic date mode');
+          return;
+        }
+        if (target.closest('#add-post-subject-btn') || target.closest('#add-subject-btn')) { openSubjectModal(); return; }
         const selSub = target.closest('[data-select-subject]');
         if (selSub) {
           state.activeSubjectId = selSub.getAttribute('data-select-subject');
@@ -3930,8 +4314,21 @@
          13. BOOT
       ===================================================================== */
       registerPWA();
+      const appliedOnBoot = runPenaltyCheck();
       render();
       startCountdownTick();
+      if (appliedOnBoot > 0) {
+        toast(`PENALTY APPLIED: ${appliedOnBoot} update${appliedOnBoot === 1 ? '' : 's'} logged`);
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          const count = runPenaltyCheck();
+          if (count > 0) {
+            render();
+            toast(`PENALTY APPLIED: ${count} update${count === 1 ? '' : 's'} logged`);
+          }
+        }
+      });
       if (!state.onboarded) {
         openWizard();
       }
